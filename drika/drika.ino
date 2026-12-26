@@ -1097,6 +1097,10 @@ async function pensarEFalar(texto){
       method:'POST',
       headers:{'Content-Type':'application/json',authorization:'Bearer '+cfg.oa},
       body:JSON.stringify({model:'gpt-4o',messages:msgs,
+        // pedido de acessar/ler/baixar edital: forca a busca do documento
+        // na primeira rodada, sem depender da escolha do modelo
+        tool_choice:(volta===0&&/edital/i.test(texto)&&/(acess|baix|ler|leia|abre|abrir|acha|encontra|procura)/i.test(texto))
+          ?{type:'function',function:{name:'doc_find'}}:'auto',
         tools:FUNCS.map(f=>({type:'function',function:f}))})});
     const j=await r.json();
     const m=j.choices&&j.choices[0]&&j.choices[0].message;
