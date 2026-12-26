@@ -1102,7 +1102,7 @@ def navegador_acao(acao, url="", alvo=""):
             pagina.wait_for_load_state("networkidle", timeout=20000)
             NAV["historico"].append(antes)
         NAV["url"] = pagina.url
-        dados = pagina.evaluate("""() => {
+        dados = pagina.evaluate(r"""() => {
           const limpo = s => (s||'').replace(/\s+/g,' ').trim();
           const links = [...document.querySelectorAll('a[href]')]
             .map(a => ({nome: limpo(a.innerText).slice(0,120), href: a.href}))
