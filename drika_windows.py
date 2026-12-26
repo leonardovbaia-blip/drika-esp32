@@ -1004,12 +1004,50 @@ def corrige_escuta(termo):
     return _re.sub(r"sebrae?sp", "cebraspe", termo, flags=_re.I)
 
 
+def buscar_google(termo, limite=10):
+    """Google de verdade pelo navegador dela (Playwright), lendo os resultados."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return []
+    res = []
+    try:
+        with sync_playwright() as pw:
+            nav = pw.chromium.launch(headless=True)
+            pag = nav.new_page(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                                          "AppleWebKit/537.36 Chrome/120 Safari/537.36",
+                               locale="pt-BR")
+            pag.goto("https://www.google.com/search?q=" + quote_plus(termo) + "&hl=pt-BR",
+                     timeout=20000, wait_until="domcontentloaded")
+            pag.wait_for_timeout(1500)
+            if "sorry" in pag.url or "captcha" in pag.content().lower()[:5000]:
+                print("-> Google pediu captcha, caindo pro Bing/DuckDuckGo")
+                nav.close(); return []
+            links = pag.evaluate("""() => Array.from(document.querySelectorAll('a'))
+              .filter(a => a.querySelector('h3') && a.href.startsWith('http'))
+              .map(a => ({titulo: a.querySelector('h3').innerText, link: a.href}))""")
+            nav.close()
+        vistos = set()
+        for l in links:
+            if l["link"] in vistos or "google." in l["link"]:
+                continue
+            vistos.add(l["link"])
+            res.append({"titulo": l["titulo"], "link": l["link"], "resumo": ""})
+            if len(res) >= limite:
+                break
+        print(f"-> Google dela: {len(res)} resultados pra {termo[:50]}")
+    except Exception as e:
+        print("-> Google dela falhou:", e)
+    return res
+
 def buscar_resultados(termo, limite=10):
     termo = corrige_escuta(termo)
     import re
     import urllib.request
     from html import unescape
-    res = []
+    res = buscar_google(termo, limite)
+    if len(res) >= 3:
+        return res
     try:
         url = "https://www.bing.com/search?q=" + quote_plus(termo) + "&setlang=pt-BR"
         req = urllib.request.Request(url, headers={
