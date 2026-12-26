@@ -571,6 +571,11 @@ const FUNCS=[
    conteudo:{type:'string'},faixa:{type:'string'},
    valores:{type:'array',items:{type:'array',items:{type:'string'}}}},
    required:['acao']}},
+ {name:'navegador',
+  description:'Navegador proprio dela, que le a pagina por codigo: devolve titulo, texto e todos os links/botoes com nome. acao abrir com url; clicar com alvo = nome exato do link/botao; voltar. Use para navegar em sites, principalmente os que montam a pagina com JavaScript (bancas, portais), onde a leitura comum nao enxerga os links.',
+  parameters:{type:'object',properties:{
+   acao:{type:'string',enum:['abrir','clicar','voltar']},
+   url:{type:'string'},alvo:{type:'string'}},required:['acao']}},
  {name:'doc_find',
   description:'Acha e carrega sozinha o documento oficial (edital/PDF) a partir de uma descricao falada, sem precisar do link. Use quando ele pedir pra ler/guardar um edital ou PDF especifico: passe a busca completa em q e o nome em titulo. A ponte procura, prioriza PDF e site oficial, abre os candidatos e guarda o que funcionar.',
   parameters:{type:'object',properties:{
@@ -800,6 +805,10 @@ async function runFn(name,a){
      return await ponte('/drive',a);
    const qs=new URLSearchParams({acao:a.acao,q:a.q||'',id:a.id||'',faixa:a.faixa||''});
    return await ponte('/drive?'+qs.toString())||{erro:'ponte nao respondeu no Drive'};
+ }
+ if(name==='navegador'){
+   const qs=new URLSearchParams({acao:a.acao,url:a.url||'',alvo:a.alvo||''});
+   return await ponte('/navegador?'+qs.toString())||{erro:'ponte nao respondeu no navegador'};
  }
  if(name==='doc_find'){
    const r=await ponte('/doc/find?q='+encodeURIComponent(a.q||'')+'&titulo='+encodeURIComponent(a.titulo||'Documento'));
@@ -1086,6 +1095,7 @@ async function pensarEFalar(texto){
     'NUNCA mande ele procurar nada: quem procura, abre e le e voce. Abrir a pagina inicial de um site nao e acessar o documento. Nao invente erro (404, removido) sem a funcao ter retornado esse erro. Se ele pedir pra acessar um edital/documento, chame doc_find direto. '+
     'RACIOCINIO: em pedido com varias partes, monte a sequencia na cabeca e execute passo a passo no mesmo turno, conferindo cada resultado antes do proximo. Confirmar que entendeu nao e executar: so diga que fez depois da funcao voltar com sucesso. Se travar num passo, troque de caminho sozinha em vez de parar e prometer. '+
     'PESQUISA SEMPRE NO GOOGLE: toda pesquisa abre o Google no Chrome do PC pra ele acompanhar. NUNCA prometa pesquisar depois nem diga que vai tentar mais tarde: resolva no mesmo turno. Se um link nao abrir, tente outro resultado; se nenhum abrir, responda com o documento ja carregado (doc_query) e o que voce sabe, dizendo o que faltou confirmar. Pedido de estrategia/opiniao sobre concurso: consulte o edital carregado e responda com a analise, sem depender de link novo. '+
+    'NAVEGADOR PROPRIO: voce tem um navegador que le a pagina por codigo e lista os links com nome. Em site de banca/portal ou quando a leitura comum nao enxergar os links, abra com navegador, escolha o link pelo nome e clique nele, ate chegar no documento. '+
     'METODO DE PESQUISA: a busca ja volta com as fontes abertas, lidas e conferidas no assunto. Responda somente com o que esta nas fontes, citando de onde veio; se as fontes nao responderem, pesquise de novo com outros termos antes de concluir. '+
     'NAVEGAR COMO HUMANO: pesquisar nao e so ler a pagina de resultados. Entre nos sites: abra o melhor resultado com web_open ou clicando no link com pc_see+click, leia o conteudo, role a pagina, volte e abra outro se precisar, ate ter a informacao completa. PDF de edital: ele e baixado pra pasta Downloads/Drika, aberto no Chrome e guardado inteiro; responda pelo conteudo dele, nao pelo resumo da busca. '+
     'GOOGLE DRIVE: voce acessa o Drive e as Planilhas dele pela funcao drive: buscar arquivo pelo nome, ler conteudo, salvar texto e ler/escrever planilha. Antes de escrever em planilha, repita o valor novo e so grave depois do sim dele. '+

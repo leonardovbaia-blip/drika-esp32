@@ -1069,6 +1069,56 @@ def google_api(metodo, url, corpo=None):
     return json.loads(urllib.request.urlopen(req, timeout=20).read() or b"{}")
 
 
+
+# ---- Navegador da Drika: le a pagina por codigo (DOM), nao por print ----
+NAV = {"url": "", "historico": []}
+
+def navegador_acao(acao, url="", alvo=""):
+    """Abre/clica/le paginas com navegador real executando JavaScript.
+    Devolve titulo, texto e a lista de links/botoes com nome, pra ela
+    clicar pelo nome do link, sem adivinhar coordenada."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return {"erro": "navegador dela nao instalado: rode no PC: pip install playwright && playwright install chromium"}
+    destino = url or NAV["url"]
+    if acao == "voltar" and NAV["historico"]:
+        destino = NAV["historico"].pop()
+    if not destino:
+        return {"erro": "nenhuma pagina aberta ainda"}
+    with sync_playwright() as pw:
+        try:
+            navegador = pw.chromium.launch(channel="chrome", headless=True)
+        except Exception:
+            navegador = pw.chromium.launch(headless=True)
+        pagina = navegador.new_page()
+        pagina.goto(destino, wait_until="networkidle", timeout=30000)
+        if acao == "clicar" and alvo:
+            antes = pagina.url
+            try:
+                pagina.get_by_role("link", name=alvo).first.click(timeout=8000)
+            except Exception:
+                pagina.get_by_text(alvo, exact=False).first.click(timeout=8000)
+            pagina.wait_for_load_state("networkidle", timeout=20000)
+            NAV["historico"].append(antes)
+        NAV["url"] = pagina.url
+        dados = pagina.evaluate("""() => {
+          const limpo = s => (s||'').replace(/\s+/g,' ').trim();
+          const links = [...document.querySelectorAll('a[href]')]
+            .map(a => ({nome: limpo(a.innerText).slice(0,120), href: a.href}))
+            .filter(l => l.nome && l.href.startsWith('http'));
+          const botoes = [...document.querySelectorAll('button, input[type=submit]')]
+            .map(b => limpo(b.innerText || b.value)).filter(Boolean);
+          return {titulo: document.title,
+                  texto: limpo(document.body ? document.body.innerText : '').slice(0, 8000),
+                  links: links.slice(0, 60), botoes: botoes.slice(0, 20)};
+        }""")
+        navegador.close()
+    dados["url"] = NAV["url"]
+    print(f"-> navegador dela: {acao} {NAV['url'][:70]} ({len(dados.get('links', []))} links)")
+    return {"ok": True, **dados}
+
+
 class Handler(BaseHTTPRequestHandler):
     def cors(self):
         self.send_header("Access-Control-Allow-Origin", DRIKA_ORIGIN)
@@ -1117,6 +1167,15 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, {"html": page_read()})
         if u.path == "/ping":
             return self.reply(200, {"ok": True})
+        if u.path == "/navegador":
+            q = parse_qs(u.query)
+            try:
+                return self.reply(200, navegador_acao(
+                    (q.get("acao") or ["abrir"])[0],
+                    (q.get("url") or [""])[0],
+                    (q.get("alvo") or [""])[0]))
+            except Exception as e:
+                return self.reply(500, {"erro": str(e)[:300]})
         if u.path == "/pesquisa":
             # metodo fixo: buscar -> abrir -> ler -> conferir assunto -> fontes
             termo = corrige_escuta((parse_qs(u.query).get("q") or [""])[0])
