@@ -1081,6 +1081,12 @@ def navegador_acao(acao, url="", alvo=""):
         from playwright.sync_api import sync_playwright
     except ImportError:
         return {"erro": "navegador dela nao instalado: rode no PC: pip install playwright && playwright install chromium"}
+    if acao == "mostrar":
+        if not NAV["url"]:
+            return {"erro": "nenhuma pagina aberta no navegador dela ainda"}
+        navigate_current(NAV["url"])
+        print(f"-> navegador dela: jogou na tela {NAV['url'][:70]}")
+        return {"ok": True, "mostrado": NAV["url"]}
     destino = url or NAV["url"]
     if acao == "voltar" and NAV["historico"]:
         destino = NAV["historico"].pop()

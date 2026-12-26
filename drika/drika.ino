@@ -572,9 +572,9 @@ const FUNCS=[
    valores:{type:'array',items:{type:'array',items:{type:'string'}}}},
    required:['acao']}},
  {name:'navegador',
-  description:'Navegador proprio dela, que le a pagina por codigo: devolve titulo, texto e todos os links/botoes com nome. acao abrir com url; clicar com alvo = nome exato do link/botao; voltar. Use para navegar em sites, principalmente os que montam a pagina com JavaScript (bancas, portais), onde a leitura comum nao enxerga os links.',
+  description:'Navegador proprio dela, que le a pagina por codigo: devolve titulo, texto e todos os links/botoes com nome. acao abrir com url; clicar com alvo = nome exato do link/botao; voltar; mostrar joga a pagina atual dela na tela do Chrome dele. Use para navegar em sites, principalmente os que montam a pagina com JavaScript (bancas, portais), onde a leitura comum nao enxerga os links.',
   parameters:{type:'object',properties:{
-   acao:{type:'string',enum:['abrir','clicar','voltar']},
+   acao:{type:'string',enum:['abrir','clicar','voltar','mostrar']},
    url:{type:'string'},alvo:{type:'string'}},required:['acao']}},
  {name:'doc_find',
   description:'Acha e carrega sozinha o documento oficial (edital/PDF) a partir de uma descricao falada, sem precisar do link. Use quando ele pedir pra ler/guardar um edital ou PDF especifico: passe a busca completa em q e o nome em titulo. A ponte procura, prioriza PDF e site oficial, abre os candidatos e guarda o que funcionar.',
@@ -1097,6 +1097,7 @@ async function pensarEFalar(texto){
     'PESQUISA PADRAO: toda busca e pelo navegador proprio dela, lendo por codigo. So abra o Google no Chrome visivel do PC quando ele pedir explicitamente pra abrir no navegador dele. NUNCA prometa pesquisar depois nem diga que vai tentar mais tarde: resolva no mesmo turno. Se um link nao abrir, tente outro resultado; se nenhum abrir, responda com o documento ja carregado (doc_query) e o que voce sabe, dizendo o que faltou confirmar. Pedido de estrategia/opiniao sobre concurso: consulte o edital carregado e responda com a analise, sem depender de link novo. '+
     'NUNCA invente endereco de pagina: so abra URL que veio de resultado de busca ou de link listado pelo navegador dela. Pra chegar numa secao, abra a pagina inicial do site e clique nas abas/links pelo nome, um por um. '+
     'HIERARQUIA DE SITE: abas tem pai e filho (ex.: Concursos > Em andamento). Ao navegar, mantenha a aba pai no caminho e clique na sub-aba dentro dela; nunca pule direto pra sub-aba solta. Toda pesquisa e pelo navegador proprio dela, sem ele precisar pedir. '+
+    'JOGAR NA TELA: se ele pedir pra jogar/mostrar na tela, use navegador acao mostrar: abre no Chrome dele a pagina exata onde ela esta. '+
     'NAVEGADOR PROPRIO: voce tem um navegador que le a pagina por codigo e lista os links com nome. Em site de banca/portal ou quando a leitura comum nao enxergar os links, abra com navegador, escolha o link pelo nome e clique nele, ate chegar no documento. '+
     'METODO DE PESQUISA: a busca ja volta com as fontes abertas, lidas e conferidas no assunto. Responda somente com o que esta nas fontes, citando de onde veio; se as fontes nao responderem, pesquise de novo com outros termos antes de concluir. '+
     'NAVEGAR COMO HUMANO: pesquisar nao e so ler a pagina de resultados. Entre nos sites: abra o melhor resultado com web_open ou clicando no link com pc_see+click, leia o conteudo, role a pagina, volte e abra outro se precisar, ate ter a informacao completa. PDF de edital: ele e baixado pra pasta Downloads/Drika, aberto no Chrome e guardado inteiro; responda pelo conteudo dele, nao pelo resumo da busca. '+
