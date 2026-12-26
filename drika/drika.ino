@@ -1069,7 +1069,26 @@ function registrarEvento(tipo,detalhe){
   eventos.push({quando:new Date().toISOString(),tipo,detalhe:String(detalhe||'').slice(0,300)});
   eventos=eventos.slice(-80);
 }
+async function atalhoDireto(texto){
+ const t=texto.toLowerCase(); let m;
+ if(m=t.match(/(?:toca|tocar|poe|coloca)\s+(?:a\s+musica\s+|musica\s+)?(.+)/)){
+   const nome=m[1].replace(/\s+no youtube.*$/,'').trim();
+   if(nome && !/^(o\s+)?(youtube|video)$/.test(nome)){
+     await executar('pc_control',{action:'youtube_play',text:nome});
+     return 'Certo, tocando '+nome+'.';
+   }
+ }
+ if(/abre.*youtube/.test(t)){await executar('pc_control',{action:'open_url',text:'https://www.youtube.com'});return 'Certo, YouTube aberto.';}
+ if(/joga.*tela|mostra.*tela/.test(t)){await executar('navegador',{action:'mostrar'});return 'Certo, joguei na tela.';}
+ if(/aumenta.*volume/.test(t)){await executar('pc_control',{action:'volume_up'});return 'Certo, volume aumentado.';}
+ if(/diminui.*volume/.test(t)){await executar('pc_control',{action:'volume_down'});return 'Certo, volume diminuido.';}
+ if(/desliga.*tv/.test(t)){await executar('tv_control',{action:'power'});return 'Certo, TV desligada.';}
+ if(/liga.*tv/.test(t)){await executar('tv_control',{action:'power'});return 'Certo, TV ligada.';}
+ return null;
+}
 async function pensarEFalar(texto){
+  const direto=await atalhoDireto(texto);
+  if(direto){status(direto); await fala(direto); return;}
   status('\u201c'+texto+'\u201d');
   esp('/mood?m=7&w=1');
   if(!cfg||!cfg.oa){try{cfg=await(await fetch('/cfg')).json()}catch(e){}}
