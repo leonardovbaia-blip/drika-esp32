@@ -783,10 +783,10 @@ async function runFn(name,a){
    // paginas dos resultados, pra responder com o assunto completo e
    // nao so com o resumo da pagina de busca
    const g=await ponte('/search_google?q='+encodeURIComponent(a.q||''));
-   const r=await ponte('/search?q='+encodeURIComponent(a.q||''));
+   const r=await ponte('/pesquisa?q='+encodeURIComponent(a.q||''));
    if(!g&&!r)return {erro:'busca nao respondeu'};
    const saida={ok:true,pagina_google:(g&&g.pagina_google)||'',
-           resultados_lidos:(r&&r.resultados)||[]};
+           fontes_lidas_e_conferidas:(r&&r.fontes)||[]};
    // se a busca e de edital/PDF, entra no documento de verdade:
    // baixa o PDF, abre no Chrome e guarda o texto inteiro
    if(/edital|pdf/i.test(a.q||'')){
@@ -1086,6 +1086,7 @@ async function pensarEFalar(texto){
     'NUNCA mande ele procurar nada: quem procura, abre e le e voce. Abrir a pagina inicial de um site nao e acessar o documento. Nao invente erro (404, removido) sem a funcao ter retornado esse erro. Se ele pedir pra acessar um edital/documento, chame doc_find direto. '+
     'RACIOCINIO: em pedido com varias partes, monte a sequencia na cabeca e execute passo a passo no mesmo turno, conferindo cada resultado antes do proximo. Confirmar que entendeu nao e executar: so diga que fez depois da funcao voltar com sucesso. Se travar num passo, troque de caminho sozinha em vez de parar e prometer. '+
     'PESQUISA SEMPRE NO GOOGLE: toda pesquisa abre o Google no Chrome do PC pra ele acompanhar. NUNCA prometa pesquisar depois nem diga que vai tentar mais tarde: resolva no mesmo turno. Se um link nao abrir, tente outro resultado; se nenhum abrir, responda com o documento ja carregado (doc_query) e o que voce sabe, dizendo o que faltou confirmar. Pedido de estrategia/opiniao sobre concurso: consulte o edital carregado e responda com a analise, sem depender de link novo. '+
+    'METODO DE PESQUISA: a busca ja volta com as fontes abertas, lidas e conferidas no assunto. Responda somente com o que esta nas fontes, citando de onde veio; se as fontes nao responderem, pesquise de novo com outros termos antes de concluir. '+
     'NAVEGAR COMO HUMANO: pesquisar nao e so ler a pagina de resultados. Entre nos sites: abra o melhor resultado com web_open ou clicando no link com pc_see+click, leia o conteudo, role a pagina, volte e abra outro se precisar, ate ter a informacao completa. PDF de edital: ele e baixado pra pasta Downloads/Drika, aberto no Chrome e guardado inteiro; responda pelo conteudo dele, nao pelo resumo da busca. '+
     'GOOGLE DRIVE: voce acessa o Drive e as Planilhas dele pela funcao drive: buscar arquivo pelo nome, ler conteudo, salvar texto e ler/escrever planilha. Antes de escrever em planilha, repita o valor novo e so grave depois do sim dele. '+
     'MOUSE TOTAL: voce opera o mouse 100%: mover, clicar, clique duplo, botao direito quando pedido, arrastar (drag com x,y,x2,y2), rolar a pagina e usar teclado/atalhos. Para qualquer tarefa visual na tela, trabalhe em ciclo: pc_see pra enxergar e achar o alvo, aja com pc_control, pc_see de novo pra confirmar o resultado, e repita ate concluir. Isso vale pra configuracoes do Windows, programas, arquivos, janelas e sites. Nunca chute coordenada: sempre ache o alvo no print primeiro. '+

@@ -1117,6 +1117,41 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, {"html": page_read()})
         if u.path == "/ping":
             return self.reply(200, {"ok": True})
+        if u.path == "/pesquisa":
+            # metodo fixo: buscar -> abrir -> ler -> conferir assunto -> fontes
+            termo = corrige_escuta((parse_qs(u.query).get("q") or [""])[0])
+            try:
+                candidatos = buscar_resultados(termo, limite=10)
+                import unicodedata as _ud
+                def _norm(s):
+                    return "".join(c for c in _ud.normalize("NFD", s.lower())
+                                   if _ud.category(c) != "Mn")
+                termos = [w for w in re.findall(r"[a-z0-9]{4,}", _norm(termo))]
+                fontes = []
+                for item in candidatos:
+                    if len(fontes) >= 4:
+                        break
+                    link = item.get("link", "")
+                    if not link.startswith("http"):
+                        continue
+                    try:
+                        texto = fetch_texto(link, limite=12000)
+                    except Exception:
+                        continue
+                    if len(texto.strip()) < 400:
+                        continue
+                    amostra = _norm((item.get("titulo") or "") + " " + texto[:6000])
+                    acertos = sum(1 for w in termos if w in amostra)
+                    if termos and acertos < max(1, len(termos) // 3):
+                        print(f"-> fonte recusada por assunto: {link[:70]}")
+                        continue
+                    fontes.append({"titulo": item.get("titulo"), "link": link,
+                                   "conteudo": texto[:6000]})
+                    print(f"-> fonte lida: {link[:70]} ({len(texto)} caracteres)")
+                print(f"-> pesquisa: {termo[:60]} ({len(fontes)} fontes conferidas)")
+                return self.reply(200, {"ok": True, "termo": termo, "fontes": fontes})
+            except Exception as e:
+                return self.reply(500, {"erro": str(e)})
         if u.path == "/search":
             import re
             import urllib.request
