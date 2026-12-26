@@ -1064,12 +1064,32 @@ def buscar_brave(termo, limite=10):
         print("-> Brave falhou:", e)
         return []
 
+def buscar_mojeek(termo, limite=10):
+    try:
+        import re, urllib.request
+        from html import unescape
+        url = "https://www.mojeek.com/search?q=" + quote_plus(termo)
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        html = urllib.request.urlopen(req, timeout=10).read().decode(errors="ignore")
+        res = []
+        for m in re.finditer(r'<a[^>]+href="(https?://[^"]+)"[^>]*>(.*?)</a>', html, re.S):
+            link, titulo = unescape(m.group(1)), re.sub("<[^>]+>", "", unescape(m.group(2))).strip()
+            if titulo and "mojeek.com" not in link and all(r["link"] != link for r in res):
+                res.append({"titulo": titulo, "link": link, "resumo": ""})
+            if len(res) >= limite:
+                break
+        print(f"-> Mojeek: {len(res)} resultados pra {termo[:50]}")
+        return res
+    except Exception as e:
+        print("-> Mojeek falhou:", e)
+        return []
+
 def buscar_resultados(termo, limite=10):
     termo = corrige_escuta(termo)
     import re
     import urllib.request
     from html import unescape
-    res = buscar_brave(termo, limite) + buscar_google(termo, limite)
+    res = buscar_mojeek(termo, limite) + buscar_brave(termo, limite) + buscar_google(termo, limite)
     try:
         url = "https://www.bing.com/search?q=" + quote_plus(termo) + "&setlang=pt-BR"
         req = urllib.request.Request(url, headers={
