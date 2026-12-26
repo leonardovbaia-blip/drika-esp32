@@ -1111,6 +1111,18 @@ def navegador_acao(acao, url="", alvo=""):
             pagina.wait_for_timeout(2500)
             NAV["historico"].append(antes)
         NAV["url"] = pagina.url
+        # hierarquia: se o clique caiu numa pagina vazia (ex.: /em-andamento
+        # fora da aba pai /concursos), tenta o caminho subordinado
+        if acao == "clicar":
+            from urllib.parse import urlparse as _up
+            _p = _up(pagina.url); _pai = _up(destino).path.strip("/").split("/")
+            _seg = _p.path.strip("/").split("/")
+            if len(_seg) == 1 and _pai and _pai[-1] != _seg[0]:
+                _tentativa = f"{_p.scheme}://{_p.netloc}/{_pai[-1]}/{_seg[0]}/"
+                pagina.goto(_tentativa, wait_until="domcontentloaded", timeout=30000)
+                pagina.wait_for_timeout(2500)
+                NAV["url"] = pagina.url
+                print(f"-> navegador dela: caminho subordinado {_tentativa}")
         dados = pagina.evaluate(r"""() => {
           const limpo = s => (s||'').replace(/\s+/g,' ').trim();
           const links = [...document.querySelectorAll('a[href]')]
