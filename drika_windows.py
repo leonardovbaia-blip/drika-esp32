@@ -1108,7 +1108,7 @@ def navegador_acao(acao, url="", alvo=""):
             # so clica em link que EXISTE na pagina: acha pelo nome no mapa
             # de links e navega pro href exato dele. Nada de tentar caminho.
             antes = pagina.url
-            href = pagina.evaluate("""(alvo) => {
+            href = pagina.evaluate(r"""(alvo) => {
               const limpo = s => (s||'').replace(/\s+/g,' ').trim().toLowerCase();
               const links = [...document.querySelectorAll('a[href]')];
               const exato = links.find(a => limpo(a.innerText) === limpo(alvo));
