@@ -191,7 +191,7 @@ def focus_window(needle):
 
 def navigate_current(url):
     """Navega na aba atual do Chrome em vez de abrir aba nova."""
-    if focus_window("chrome") or focus_window("youtube") or focus_window("google"):
+    if focus_window("chrome"):
         time.sleep(0.4)
         try:
             old = clip_get()
