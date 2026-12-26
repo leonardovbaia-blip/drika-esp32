@@ -1013,10 +1013,14 @@ def buscar_google(termo, limite=10):
     res = []
     try:
         with sync_playwright() as pw:
-            nav = pw.chromium.launch(headless=True)
-            pag = nav.new_page(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                                          "AppleWebKit/537.36 Chrome/120 Safari/537.36",
-                               locale="pt-BR")
+            perfil = str(DADOS / "navegador_dela")
+            ctx = pw.chromium.launch_persistent_context(
+                perfil, headless=True, locale="pt-BR",
+                user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                           "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+                args=["--disable-blink-features=AutomationControlled"])
+            nav = ctx
+            pag = ctx.new_page()
             pag.goto("https://www.google.com/search?q=" + quote_plus(termo) + "&hl=pt-BR",
                      timeout=20000, wait_until="domcontentloaded")
             pag.wait_for_timeout(1500)
@@ -1046,8 +1050,6 @@ def buscar_resultados(termo, limite=10):
     import urllib.request
     from html import unescape
     res = buscar_google(termo, limite)
-    if len(res) >= 3:
-        return res
     try:
         url = "https://www.bing.com/search?q=" + quote_plus(termo) + "&setlang=pt-BR"
         req = urllib.request.Request(url, headers={
