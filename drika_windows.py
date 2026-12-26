@@ -1159,7 +1159,8 @@ def procurar_no_site(inicio, termo):
                 "fale com", "sobre nos", "o que fazemos", "certifica",
                 "avaliac", "pesquisa", "contratar", "carteira", "revalida",
                 "cnme", "mais medicos", "acesso a universidade", "vestibular",
-                "subprogramas", "publicac", "educacao", "conteudo")
+                "subprogramas", "publicac", "educacao", "conteudo",
+                "mais informac", "encerrados", "inscricoes abertas")
         def util(l):
             n = norm(l["nome"] + " " + l["href"])
             return not any(x in n for x in lixo)
@@ -1178,14 +1179,14 @@ def procurar_no_site(inicio, termo):
                     .filter(x => x.nome)""")
             except Exception:
                 continue
-            variantes = [alvo] + [v for v in ("pc to", "pc_to", "tocantins", "oficial")
-                                  if v in alvo or alvo in ("pcto", "pc to")]
+            variantes = [alvo, "pc_to", "pc to", "tocantins"] if ("tocantins" in alvo or "pcto" in alvo) else [alvo]
             for x in links:
                 if any(v in norm(x["nome"] + " " + x["href"]) for v in variantes):
                     achados.append({"aba": l["nome"], "nome": x["nome"], "href": x["href"]})
             if alvo in norm(texto) and not any(a["aba"] == l["nome"] for a in achados):
                 achados.append({"aba": l["nome"], "nome": "(termo no texto da aba)", "href": l["href"]})
             print(f"-> varredura: aba {l['nome'][:40]} ({len(links)} links)")
+            if achados and any('pc_to' in a['href'].lower() for a in achados): break
             if len(achados) >= 10:
                 break
         navegador.close()
