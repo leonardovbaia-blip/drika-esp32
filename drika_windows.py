@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Ponte Cozmo -> Windows. So executa acoes de uma lista fixa; nunca roda comando livre.
+"""Ponte Drika -> Windows. So executa acoes de uma lista fixa; nunca roda comando livre.
 
-Uso:  py cozmo_windows.py
-Adaptado da ponte do Mac (fabriciowth/cozmo-esp32, MIT).
+Uso:  py drika_windows.py
+Adaptado da ponte do Mac (fabriciowth/drika-esp32, MIT).
 """
 import ctypes
 import hmac
@@ -61,7 +61,7 @@ def save_cfg():
 
 
 CFG = load_cfg()
-COZMO_ORIGIN = "http://192.168.0.201"   # so a pagina do Cozmo pode pedir acoes
+DRIKA_ORIGIN = "http://192.168.0.201"   # so a pagina da Drika pode pedir acoes
 
 APPS = {
     "whatsapp": "WhatsApp",
@@ -76,7 +76,7 @@ SITES = {
     "instagram": "https://www.instagram.com/leon_baia/",
     "youtube": "https://www.youtube.com",
 }
-# A pagina que o Cozmo escreve: um arquivo so, sempre o mesmo
+# A pagina que o Drika escreve: um arquivo so, sempre o mesmo
 PAGE = Path(__file__).resolve().parent / "pagina" / "index.html"
 PAGE_URL = f"http://127.0.0.1:{PORT}/pagina"
 MAX_HTML = 200_000
@@ -1071,7 +1071,7 @@ def google_api(metodo, url, corpo=None):
 
 class Handler(BaseHTTPRequestHandler):
     def cors(self):
-        self.send_header("Access-Control-Allow-Origin", COZMO_ORIGIN)
+        self.send_header("Access-Control-Allow-Origin", DRIKA_ORIGIN)
         # Chrome pede isso quando um IP da rede chama o localhost
         self.send_header("Access-Control-Allow-Private-Network", "true")
         self.send_header("Access-Control-Allow-Methods", "GET, POST")
@@ -1222,7 +1222,7 @@ class Handler(BaseHTTPRequestHandler):
             # fluxo OAuth: le client_secrets.json ao lado da ponte e manda pro Google
             arq = Path(__file__).with_name("client_secrets.json")
             if not arq.exists():
-                return self.reply(400, {"erro": "coloque o client_secrets.json ao lado do cozmo_windows.py"})
+                return self.reply(400, {"erro": "coloque o client_secrets.json ao lado do drika_windows.py"})
             sec = json.loads(arq.read_text(encoding="utf-8"))
             inst = sec.get("installed") or sec.get("web") or {}
             cfg = cfg_load(); g = cfg.get("google") or {}

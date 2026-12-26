@@ -1,4 +1,4 @@
-// Cozmo de bancada com LLM: olhos animados, humor, e respostas faladas/escritas.
+// Drika de bancada com LLM: olhos animados, humor, e respostas faladas/escritas.
 // Dados reais (hora, clima, cripto) vem de fontes proprias; o modelo so conversa.
 #include <WiFi.h>
 #include <ESPmDNS.h>
@@ -81,8 +81,8 @@ struct Step { int8_t d; uint16_t ms; };   // no topo: a IDE poe os prototipos an
 // ---- pedra, papel e tesoura ----
 enum RpsPhase { RPS_OFF, RPS_COUNT, RPS_REVEAL, RPS_RESULT };
 RpsPhase rps = RPS_OFF;
-int rpsPick = 0, rpsUser = 0, rpsOutcome = 0;   // outcome: 1 cozmo ganhou, -1 voce, 0 empate
-int rpsStep = -1, scoreCozmo = 0, scoreVoce = 0;
+int rpsPick = 0, rpsUser = 0, rpsOutcome = 0;   // outcome: 1 drika ganhou, -1 voce, 0 empate
+int rpsStep = -1, scoreDrika = 0, scoreVoce = 0;
 uint32_t tRps = 0;
 const char *RPS_NAME[] = { "pedra", "papel", "tesoura" };
 const char *RPS_UP[]   = { "PEDRA", "PAPEL", "TESOURA" };
@@ -457,7 +457,7 @@ async function ponte(path,body){
                                      body:JSON.stringify(body)})
                :await fetch(B+path,{headers:H});
     return await r.json();
-  }catch(e){return {erro:'a ponte cozmo_windows.py nao esta rodando no PC, ou a conversa nao esta aberta no PC'}}
+  }catch(e){return {erro:'a ponte drika_windows.py nao esta rodando no PC, ou a conversa nao esta aberta no PC'}}
 }
 const CHEIO=['Pronto! Seu copo esta cheio, pode beber!','Opa, copo cheio! Saude!',
              'Pode parar, ta cheinho. Bom proveito!'];
@@ -744,7 +744,7 @@ async function runFn(name,a){
      if(name==='page_open')return await(await fetch(B+'/page/open?where='+encodeURIComponent(a.where||''),{headers:H})).json();
      return await(await fetch(B+'/page/write',{method:'POST',headers:{...H,'Content-Type':'application/json'},
                                               body:JSON.stringify({html:a.html||''})})).json();
-   }catch(e){return {erro:'a ponte cozmo_windows.py nao esta rodando no PC, ou a conversa nao esta aberta no PC'}}
+   }catch(e){return {erro:'a ponte drika_windows.py nao esta rodando no PC, ou a conversa nao esta aberta no PC'}}
  }
  if(name==='tv_control'){
    const KEYS={power:'KEY_POWER',volume_up:'KEY_VOLUP',volume_down:'KEY_VOLDOWN',mute:'KEY_MUTE',
@@ -879,7 +879,7 @@ async function runFn(name,a){
    const u=name==='mac_open'?'/open?t='+encodeURIComponent(a.target||'')
           :'/search?site='+encodeURIComponent(a.site||'')+'&q='+encodeURIComponent(a.query||'');
    try{return await(await fetch(((cfg&&cfg.bridge)||'http://127.0.0.1:8765')+u,{headers:{'X-Bridge-Token':(cfg&&cfg.btoken)||''}})).json()}
-   catch(e){return {erro:'a ponte cozmo_windows.py nao esta rodando no PC, ou a conversa nao esta aberta no PC'}}
+   catch(e){return {erro:'a ponte drika_windows.py nao esta rodando no PC, ou a conversa nao esta aberta no PC'}}
  }
  if(name==='set_light'){
    const c=a.color==='automatico'?'auto':(a.color||'auto');
@@ -895,7 +895,7 @@ async function runFn(name,a){
    for(let i=0;i<40;i++){                       // contagem leva ~2.4s
      await new Promise(r=>setTimeout(r,200));
      const d=await req('/rps?a=state');
-     if(d&&d.fase!=='contagem')return {cozmo_jogou:d.cozmo,placar:d.placar};
+     if(d&&d.fase!=='contagem')return {drika_jogou:d.drika,placar:d.placar};
    }
    return {erro:'a Drika nao revelou a jogada a tempo'};
  }
@@ -1448,7 +1448,7 @@ void askLLM(const String &q) {
   JsonObject sys = msgs.add<JsonObject>();
   sys["role"] = "system";
   sys["content"] =
-    "Voce e o Cozmo, um robozinho de bancada curioso e simpatico. Fale em portugues do Brasil, "
+    "Voce e o Drika, um robozinho de bancada curioso e simpatico. Fale em portugues do Brasil, "
     "em no maximo 90 caracteres, sem emoji e sem acentos. Use os DADOS quando a pergunta for "
     "sobre hora, clima ou criptomoeda, e nunca invente esses numeros: se o dado nao estiver "
     "nos DADOS, diga que nao conseguiu consultar. Responda somente com JSON no formato "
@@ -1561,8 +1561,8 @@ void drawFace() {
   oled.display();
 }
 
-// 0 empate, 1 cozmo ganha, 2 voce ganha  (pedra=0 papel=1 tesoura=2)
-int rpsJudge(int cozmo, int voce) { return (cozmo - voce + 3) % 3; }
+// 0 empate, 1 drika ganha, 2 voce ganha  (pedra=0 papel=1 tesoura=2)
+int rpsJudge(int drika, int voce) { return (drika - voce + 3) % 3; }
 
 void rpsTick() {
   uint32_t now = millis();
@@ -1615,7 +1615,7 @@ void drawRps() {
     drawRpsIcon(rpsPick);                        // desenho na azul
   } else {
     char pl[24], vs[24];
-    snprintf(pl, sizeof(pl), "DRIKA %d x %d VOCE", scoreCozmo, scoreVoce);
+    snprintf(pl, sizeof(pl), "DRIKA %d x %d VOCE", scoreDrika, scoreVoce);
     snprintf(vs, sizeof(vs), "%s x %s", RPS_UP[rpsPick], RPS_UP[rpsUser]);
     centerText(pl, 1, 4);
     centerText(vs, 1, 22);
@@ -1725,12 +1725,12 @@ void rpsReply(const char *err) {
   JsonDocument d;
   d["fase"] = rps == RPS_COUNT ? "contagem" : rps == RPS_REVEAL ? "revelado"
             : rps == RPS_RESULT ? "resultado" : "parado";
-  if (rps == RPS_REVEAL || rps == RPS_RESULT) d["cozmo"] = RPS_NAME[rpsPick];   // segredo ate o "ja"
+  if (rps == RPS_REVEAL || rps == RPS_RESULT) d["drika"] = RPS_NAME[rpsPick];   // segredo ate o "ja"
   if (rps == RPS_RESULT) {
     d["voce"] = RPS_NAME[rpsUser];
-    d["resultado"] = rpsOutcome > 0 ? "cozmo ganhou" : rpsOutcome < 0 ? "voce ganhou" : "empate";
+    d["resultado"] = rpsOutcome > 0 ? "drika ganhou" : rpsOutcome < 0 ? "voce ganhou" : "empate";
   }
-  d["placar"] = String("cozmo ") + scoreCozmo + " x " + scoreVoce + " voce";
+  d["placar"] = String("drika ") + scoreDrika + " x " + scoreVoce + " voce";
   if (err) d["erro"] = err;
   String o; serializeJson(d, o);
   web.send(200, "application/json", o);
@@ -1793,7 +1793,7 @@ void setup() {
   WiFi.mode(WIFI_STA);
   WiFi.setSleep(false);
   // rede salva pela pagina /wifi tem prioridade; senao, a do secrets.h
-  prefs.begin("cozmo", true);
+  prefs.begin("drika", true);
   String wifiSalvo = prefs.getString("wifiSsid", "");
   String wifiSenha = prefs.getString("wifiPass", "");
   prefs.end();
@@ -1847,7 +1847,7 @@ void setup() {
   oled.display();
   delay(3000);
 
-  prefs.begin("cozmo", true);
+  prefs.begin("drika", true);
   caixaAlvo = prefs.getString("caixaAlvo", "");
   prefs.end();
   if (caixaAlvo.length()) caixaStart();
@@ -1872,7 +1872,7 @@ void setup() {
     web.send(200, "text/html", h);
   });
   web.on("/wifi/save", []() {
-    prefs.begin("cozmo", false);
+    prefs.begin("drika", false);
     prefs.putString("wifiSsid", web.arg("ssid"));
     prefs.putString("wifiPass", web.arg("pass"));
     prefs.end();
@@ -1888,7 +1888,7 @@ void setup() {
     JsonDocument d;
     d["dg"] = DEEPGRAM_KEY; d["oa"] = OPENAI_KEY;
     d["bridge"] = "http://" BRIDGE_PC_IP ":8765"; d["btoken"] = BRIDGE_TOKEN;
-    prefs.begin("cozmo", true);
+    prefs.begin("drika", true);
     d["tvip"] = prefs.getString("tvIp", "");
     d["tvtoken"] = prefs.getString("tvToken", "");
     prefs.end();
@@ -1955,14 +1955,14 @@ void setup() {
         rpsUser = u;
         int j = rpsJudge(rpsPick, u);
         rpsOutcome = j == 0 ? 0 : j == 1 ? 1 : -1;
-        if (rpsOutcome > 0) { scoreCozmo++; setMood(FELIZ);    armStart(DANCE); tone(SPK, 1500, 200); }
+        if (rpsOutcome > 0) { scoreDrika++; setMood(FELIZ);    armStart(DANCE); tone(SPK, 1500, 200); }
         if (rpsOutcome < 0) { scoreVoce++;  setMood(TRISTE);   tone(SPK, 300, 400); }
         if (rpsOutcome == 0){               setMood(SURPRESO); tone(SPK, 900, 150); }
         holdUntil = now + RPS_SHOW_MS;
         rps = RPS_RESULT; tRps = now; tTouch = now;
       }
     } else if (a == "reset") {
-      scoreCozmo = scoreVoce = 0;
+      scoreDrika = scoreVoce = 0;
     }
     rpsReply(err);
   });
@@ -1998,7 +1998,7 @@ void setup() {
   });
 
   web.on("/tv/save", []() {
-    prefs.begin("cozmo", false);
+    prefs.begin("drika", false);
     if (web.hasArg("ip")) prefs.putString("tvIp", web.arg("ip"));
     if (web.hasArg("token")) prefs.putString("tvToken", web.arg("token"));
     prefs.end();
@@ -2009,7 +2009,7 @@ void setup() {
   web.on("/bt/test", []() { caixaTomAte = millis() + 2000; web.send(200, "text/plain", "ok"); });
   web.on("/bt/connect", []() {
     caixaAlvo = web.arg("name");
-    prefs.begin("cozmo", false);
+    prefs.begin("drika", false);
     prefs.putString("caixaAlvo", caixaAlvo);
     prefs.end();
     web.send(200, "text/plain", "reiniciando");
@@ -2017,7 +2017,7 @@ void setup() {
     ESP.restart();  // reconecta do zero ja mirando na caixa escolhida
   });
   web.on("/bt/off", []() {
-    prefs.begin("cozmo", false);
+    prefs.begin("drika", false);
     prefs.remove("caixaAlvo");
     prefs.end();
     web.send(200, "text/plain", "reiniciando");

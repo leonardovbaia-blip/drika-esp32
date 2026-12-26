@@ -1,6 +1,6 @@
 # Drika ESP32
 
-Assistente de voz pessoal rodando numa **ESP32 clássica (WROOM-32 DevKit 30 pinos)**, baseada no projeto aberto [Cozmo ESP32](https://github.com/fabriciowth/cozmo-esp32). A placa é o corpo; a conversa acontece na página dela no navegador do celular/PC, e uma ponte em Python no PC Windows dá a ela acesso ao computador, à TV e aos serviços.
+Assistente de voz pessoal rodando numa **ESP32 clássica (WROOM-32 DevKit 30 pinos)**, projeto próprio, nascido na bancada e evoluído função por função. A placa é o corpo; a conversa acontece na página dela no navegador do celular/PC, e uma ponte em Python no PC Windows dá a ela acesso ao computador, à TV e aos serviços.
 
 > A Drika da placa é uma IA própria deste projeto, com memória e estado locais salvos na ponte. Ela não compartilha memória com nenhum outro assistente.
 
@@ -61,9 +61,9 @@ Assistente de voz pessoal rodando numa **ESP32 clássica (WROOM-32 DevKit 30 pin
 
 | Parte | Arquivo | Papel |
 |---|---|---|
-| Firmware ESP32 | `cozmo-bt/cozmo.ino` | Página de conversa, voz, ferramentas, Bluetooth, portal Wi-Fi, mDNS |
-| Ponte Windows | `cozmo_windows.py` | PC, mouse, print, pesquisa, documentos, memória, TV, Telegram, Drive |
-| Lançador | `iniciar-cozmo.bat` | Abre a ponte no Windows |
+| Firmware ESP32 | `drika/drika.ino` | Página de conversa, voz, ferramentas, Bluetooth, portal Wi-Fi, mDNS |
+| Ponte Windows | `drika_windows.py` | PC, mouse, print, pesquisa, documentos, memória, TV, Telegram, Drive |
+| Lançador | `iniciar-drika.bat` | Abre a ponte no Windows |
 
 A ponte escuta na rede local (porta 8765), travada por origem da página da placa e token. Segredos nunca vão pro repositório.
 
@@ -80,13 +80,13 @@ A ponte escuta na rede local (porta 8765), travada por origem da página da plac
 1. Instale a **Arduino IDE 2** e o pacote **ESP32 da Espressif** (Boards Manager).
 2. Instale as bibliotecas: `Adafruit SSD1306`, `Adafruit GFX Library`, `ArduinoJson`, `ESP32Servo` (Kevin Harrington).
 3. Baixe os ZIPs de [ESP32-A2DP](https://github.com/pschatzmann/ESP32-A2DP) e [arduino-audio-tools](https://github.com/pschatzmann/arduino-audio-tools) e adicione em **Sketch → Include Library → Add .ZIP Library**.
-4. Copie `cozmo-bt/secrets.example.h` para `cozmo-bt/secrets.h` e preencha Wi-Fi 2,4 GHz, chave OpenAI, cidade/coordenadas e, depois do passo 3, o IP e o token da ponte.
+4. Copie `drika/secrets.example.h` para `drika/secrets.h` e preencha Wi-Fi 2,4 GHz, chave OpenAI, cidade/coordenadas e, depois do passo 3, o IP e o token da ponte.
 5. Configure: **Board: ESP32 Dev Module**, porta COM da placa, **Partition Scheme: Huge APP (3MB No OTA/1MB SPIFFS)**.
-6. Clique em **Upload** (segure BOOT se travar em "Connecting..."). Mantenha só um `cozmo.ino` na pasta.
+6. Clique em **Upload** (segure BOOT se travar em "Connecting..."). Mantenha só um `drika.ino` na pasta, junto do `secrets.h`.
 
 ### 3. Rodar a ponte no PC
 1. Instale o Python marcando **"Add python.exe to PATH"**.
-2. Coloque `cozmo_windows.py` e `iniciar-cozmo.bat` na mesma pasta e abra o `.bat`.
+2. Coloque `drika_windows.py` e `iniciar-drika.bat` na mesma pasta e abra o `.bat`.
 3. A janela mostra o **IP do PC** e o **token da ponte**: cole os dois no `secrets.h` (`BRIDGE_PC_IP` e `BRIDGE_TOKEN`), salve e grave a placa de novo.
 4. Deixe a janela da ponte aberta. O token fica salvo em `ponte_config.json` — não apague esse arquivo.
 5. Abra a página dela no Chrome: `http://drika.local` ou o IP da placa. Se o microfone for bloqueado em página http, libere em `chrome://flags` → **Insecure origins treated as secure** → adicione o endereço dela → Enabled → reinicie o Chrome.
@@ -105,7 +105,7 @@ A ponte escuta na rede local (porta 8765), travada por origem da página da plac
 ### 6. Google Drive e Planilhas (opcional)
 1. Em [console.cloud.google.com](https://console.cloud.google.com), crie um projeto e ative **Google Drive API** e **Google Sheets API**.
 2. Em **Credenciais**, crie um **ID do cliente OAuth** do tipo **Aplicativo para computador** e baixe o JSON.
-3. Renomeie para `client_secrets.json` e coloque ao lado do `cozmo_windows.py`. Não compartilhe esse arquivo.
+3. Renomeie para `client_secrets.json` e coloque ao lado do `drika_windows.py`. Não compartilhe esse arquivo.
 4. Na **Tela de permissão OAuth**, adicione seu e-mail em **Usuários de teste**.
 5. Com a ponte rodando, abra `http://127.0.0.1:8765/google/conectar` no Chrome do PC e autorize (aviso de app não verificado é normal: **Avançado → Acessar**).
 6. Teste por voz: "procura minha tabela de preços no Drive".
