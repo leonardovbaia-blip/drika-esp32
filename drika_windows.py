@@ -711,10 +711,15 @@ def pc_action(body):
         for vid in re.findall(r'"videoId":"([\w-]{11})"', html):
             if vid not in ids:
                 ids.append(vid)
-        if not ids:
-            navigate_current(url)
-            return "busca aberta (nao achei video direto)"
-        navigate_current(f"https://www.youtube.com/watch?v={ids[0]}")
+        destino = url if not ids else f"https://www.youtube.com/watch?v={ids[0]}&autoplay=1"
+        for chrome in (r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+                       r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+                       str(Path.home() / "AppData/Local/Google/Chrome/Application/chrome.exe")):
+            if Path(chrome).exists():
+                subprocess.Popen([chrome, destino])
+                break
+        else:
+            webbrowser.open(destino)
         return f"tocando: {text}"
     if action in ("telegram_send", "telegram_poll", "telegram_pdf"):
         token = CFG.get("telegram_token", "")
