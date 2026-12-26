@@ -1299,6 +1299,13 @@ class Handler(BaseHTTPRequestHandler):
             termo = corrige_escuta((parse_qs(u.query).get("q") or [""])[0])
             try:
                 candidatos = buscar_resultados(termo, limite=10)
+                if len(candidatos) < 5:
+                    for variante in (termo + " pdf", termo.replace("PCTO", "PC TO"),
+                                     termo.replace("pcto", "pc to")):
+                        for c in buscar_resultados(variante, limite=10):
+                            if c not in candidatos:
+                                candidatos.append(c)
+                print(f"-> doc_find: {len(candidatos)} candidatos pra {termo[:60]}")
                 import unicodedata as _ud
                 def _norm(s):
                     return "".join(c for c in _ud.normalize("NFD", s.lower())
@@ -1781,7 +1788,7 @@ if __name__ == "__main__":
     except Exception:
         lan_ip = "127.0.0.1"
     print(f"Ponte da Drika ouvindo na porta {PORT}  (Ctrl+C para parar)")
-    print("Ponte versao 25-12 noite - Drive, PDF oficial e documento completo")
+    print("Ponte versao 26-12 noite - atalhos, varredura e memoria fixa")
     print(f"IP deste PC na rede: {lan_ip}")
     print(f"Token da ponte: {TOKEN}")
     print("Cole os dois no secrets.h: BRIDGE_PC_IP e BRIDGE_TOKEN")
