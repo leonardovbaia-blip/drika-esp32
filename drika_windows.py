@@ -1044,12 +1044,32 @@ def buscar_google(termo, limite=10):
         print("-> Google dela falhou:", e)
     return res
 
+def buscar_brave(termo, limite=10):
+    chave = CFG.get("brave_key", "")
+    if not chave:
+        return []
+    try:
+        import urllib.request
+        url = ("https://api.search.brave.com/res/v1/web/search?q=" +
+               quote_plus(termo) + f"&count={limite}&country=BR&search_lang=pt")
+        req = urllib.request.Request(url, headers={
+            "Accept": "application/json", "X-Subscription-Token": chave})
+        dados = json.loads(urllib.request.urlopen(req, timeout=10).read())
+        res = [{"titulo": r.get("title", ""), "link": r.get("url", ""),
+                "resumo": r.get("description", "")}
+               for r in dados.get("web", {}).get("results", []) if r.get("url")]
+        print(f"-> Brave: {len(res)} resultados pra {termo[:50]}")
+        return res
+    except Exception as e:
+        print("-> Brave falhou:", e)
+        return []
+
 def buscar_resultados(termo, limite=10):
     termo = corrige_escuta(termo)
     import re
     import urllib.request
     from html import unescape
-    res = buscar_google(termo, limite)
+    res = buscar_brave(termo, limite) + buscar_google(termo, limite)
     try:
         url = "https://www.bing.com/search?q=" + quote_plus(termo) + "&setlang=pt-BR"
         req = urllib.request.Request(url, headers={
