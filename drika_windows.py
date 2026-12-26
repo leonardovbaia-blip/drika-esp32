@@ -1117,18 +1117,31 @@ def navegador_acao(acao, url="", alvo=""):
             pagina.wait_for_timeout(2500)
             NAV["historico"].append(antes)
         NAV["url"] = pagina.url
-        # hierarquia: se o clique caiu numa pagina vazia (ex.: /em-andamento
-        # fora da aba pai /concursos), tenta o caminho subordinado
+        # hierarquia: abas irmas e subordinadas. Se o clique caiu em pagina
+        # vazia, tenta as variantes de caminho e fica na que tiver links
         if acao == "clicar":
             from urllib.parse import urlparse as _up
-            _p = _up(pagina.url); _pai = _up(destino).path.strip("/").split("/")
-            _seg = _p.path.strip("/").split("/")
-            if len(_seg) == 1 and _pai and _pai[-1] != _seg[0]:
-                _tentativa = f"{_p.scheme}://{_p.netloc}/{_pai[-1]}/{_seg[0]}/"
-                pagina.goto(_tentativa, wait_until="domcontentloaded", timeout=30000)
-                pagina.wait_for_timeout(2500)
+            def _conta_links():
+                return pagina.evaluate("document.querySelectorAll('a[href]').length")
+            if _conta_links() == 0:
+                _p = _up(pagina.url); _antes = [s for s in _up(destino).path.split("/") if s]
+                _seg = [s for s in _p.path.split("/") if s]
+                variantes = []
+                if _seg:
+                    if _antes:
+                        variantes.append("/".join(_antes[:-1] + [_seg[-1]]))  # aba irma
+                        variantes.append("/".join(_antes + [_seg[-1]]))       # subordinada
+                    variantes.append(_seg[-1])
+                for _v in variantes:
+                    _tentativa = f"{_p.scheme}://{_p.netloc}/{_v}/"
+                    if _tentativa == pagina.url:
+                        continue
+                    pagina.goto(_tentativa, wait_until="domcontentloaded", timeout=30000)
+                    pagina.wait_for_timeout(2500)
+                    print(f"-> navegador dela: tentou {_tentativa} ({_conta_links()} links)")
+                    if _conta_links() > 0:
+                        break
                 NAV["url"] = pagina.url
-                print(f"-> navegador dela: caminho subordinado {_tentativa}")
         dados = pagina.evaluate(r"""() => {
           const limpo = s => (s||'').replace(/\s+/g,' ').trim();
           const links = [...document.querySelectorAll('a[href]')]
