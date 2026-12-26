@@ -24,7 +24,19 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote_plus, urlparse
 
 PORT = 8765
-CONFIG = Path(__file__).resolve().parent / "ponte_config.json"
+# Dados dela ficam numa pasta fixa, fora da pasta do codigo: atualizar
+# a ponte ou o sketch nunca apaga memoria, estado, documento nem config.
+DADOS = Path.home() / "Documents" / "Drika"
+DADOS.mkdir(parents=True, exist_ok=True)
+for _nome in ("ponte_config.json", "memoria_drika.json",
+              "estado_drika.json", "documento_atual.json"):
+    _velho = Path(__file__).resolve().parent / _nome
+    if _velho.exists() and not (DADOS / _nome).exists():
+        try:
+            (DADOS / _nome).write_bytes(_velho.read_bytes())
+        except Exception:
+            pass
+CONFIG = DADOS / "ponte_config.json"
 
 
 def load_token():
@@ -1390,14 +1402,14 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 return self.reply(500, {"erro": str(e)})
         if u.path == "/state":
-            arq = Path(__file__).with_name("estado_drika.json")
+            arq = DADOS / "estado_drika.json"
             try:
                 dados = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
             except Exception:
                 dados = {}
             return self.reply(200, {"ok": True, "estado": dados})
         if u.path == "/memory":
-            arq = Path(__file__).with_name("memoria_drika.json")
+            arq = DADOS / "memoria_drika.json"
             try:
                 dados = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else []
             except Exception:
@@ -1487,7 +1499,7 @@ class Handler(BaseHTTPRequestHandler):
                                 continue
                         except Exception:
                             pass
-                    arq = Path(__file__).with_name("documento_atual.json")
+                    arq = DADOS / "documento_atual.json"
                     arq.write_text(json.dumps({"titulo": titulo, "url": link, "texto": texto},
                                               ensure_ascii=False), encoding="utf-8")
                     baixado = ""
@@ -1523,7 +1535,7 @@ class Handler(BaseHTTPRequestHandler):
                 texto = fetch_texto(alvo, limite=600000)
                 if len(texto.strip()) < 200:
                     raise ValueError("nao consegui extrair texto desse PDF/pagina")
-                arq = Path(__file__).with_name("documento_atual.json")
+                arq = DADOS / "documento_atual.json"
                 arq.write_text(json.dumps({"titulo": titulo, "url": alvo, "texto": texto},
                                           ensure_ascii=False), encoding="utf-8")
                 print(f"-> documento carregado: {titulo} ({len(texto)} caracteres)")
@@ -1533,7 +1545,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(500, {"erro": str(e)})
         if u.path == "/doc/query":
             pergunta = (parse_qs(u.query).get("q") or [""])[0].lower()
-            arq = Path(__file__).with_name("documento_atual.json")
+            arq = DADOS / "documento_atual.json"
             if not arq.exists():
                 return self.reply(400, {"erro": "nenhum documento carregado ainda"})
             try:
@@ -1695,7 +1707,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(200, {"ok": True, "celulas": r.get("updatedCells")})
                 return self.reply(400, {"erro": "acao desconhecida"})
             if path == "/state":
-                arq = Path(__file__).with_name("estado_drika.json")
+                arq = DADOS / "estado_drika.json"
                 estado = {
                     "historico": (body.get("historico") or [])[-30:],
                     "eventos": (body.get("eventos") or [])[-80:],
@@ -1705,7 +1717,7 @@ class Handler(BaseHTTPRequestHandler):
                 arq.write_text(json.dumps(estado, ensure_ascii=False), encoding="utf-8")
                 return self.reply(200, {"ok": True})
             if path == "/memory":
-                arq = Path(__file__).with_name("memoria_drika.json")
+                arq = DADOS / "memoria_drika.json"
                 try:
                     dados = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else []
                 except Exception:
