@@ -576,6 +576,9 @@ const FUNCS=[
   parameters:{type:'object',properties:{
    acao:{type:'string',enum:['abrir','clicar','voltar','mostrar']},
    url:{type:'string'},alvo:{type:'string'}},required:['acao']}},
+ {name:'procurar_no_site',
+  description:'Especialista em procura: abre o site, lista todas as abas/links que existem e visita cada aba procurando o termo. Use quando ele pedir pra achar um concurso, edital ou arquivo num site, antes de dizer que nao achou.',
+  parameters:{type:'object',properties:{url:{type:'string'},termo:{type:'string'}},required:['url','termo']}},
  {name:'doc_find',
   description:'Acha e carrega sozinha o documento oficial (edital/PDF) a partir de uma descricao falada, sem precisar do link. Use quando ele pedir pra ler/guardar um edital ou PDF especifico: passe a busca completa em q e o nome em titulo. A ponte procura, prioriza PDF e site oficial, abre os candidatos e guarda o que funcionar.',
   parameters:{type:'object',properties:{
@@ -809,6 +812,10 @@ async function runFn(name,a){
  if(name==='navegador'){
    const qs=new URLSearchParams({acao:a.acao,url:a.url||'',alvo:a.alvo||''});
    return await ponte('/navegador?'+qs.toString())||{erro:'ponte nao respondeu no navegador'};
+ }
+ if(name==='procurar_no_site'){
+   const qs=new URLSearchParams({url:a.url||'',termo:a.termo||''});
+   return await ponte('/procurar_site?'+qs.toString())||{erro:'ponte nao respondeu na varredura'};
  }
  if(name==='doc_find'){
    const r=await ponte('/doc/find?q='+encodeURIComponent(a.q||'')+'&titulo='+encodeURIComponent(a.titulo||'Documento'));
@@ -1096,6 +1103,7 @@ async function pensarEFalar(texto){
     'RACIOCINIO: em pedido com varias partes, monte a sequencia na cabeca e execute passo a passo no mesmo turno, conferindo cada resultado antes do proximo. Confirmar que entendeu nao e executar: so diga que fez depois da funcao voltar com sucesso. Se travar num passo, troque de caminho sozinha em vez de parar e prometer. '+
     'PESQUISA PADRAO: toda busca e pelo navegador proprio dela, lendo por codigo. So abra o Google no Chrome visivel do PC quando ele pedir explicitamente pra abrir no navegador dele. NUNCA prometa pesquisar depois nem diga que vai tentar mais tarde: resolva no mesmo turno. Se um link nao abrir, tente outro resultado; se nenhum abrir, responda com o documento ja carregado (doc_query) e o que voce sabe, dizendo o que faltou confirmar. Pedido de estrategia/opiniao sobre concurso: consulte o edital carregado e responda com a analise, sem depender de link novo. '+
     'NUNCA invente endereco de pagina: so abra URL que veio de resultado de busca ou de link listado pelo navegador dela. Pra chegar numa secao, abra a pagina inicial do site e clique nas abas/links pelo nome, um por um. '+
+    'ESPECIALISTA EM PROCURA: pra achar concurso/edital/arquivo num site, use procurar_no_site com a pagina de concursos e o termo; ela varre todas as abas que existem. So diga que nao achou depois da varredura voltar vazia, e mesmo assim tente doc_find em seguida. Nunca pergunte se ele quer que continue: continue sozinha ate achar ou esgotar as abas e a busca. '+
     'MAPA DO SITE: o navegador dela lista os links que EXISTEM na pagina, com nome e endereco. Verifique esse mapa e clique somente em link listado; nunca tente caminho que voce acha que existe. Se o link nao estiver no mapa, ele nao existe ali: abra outra aba do mapa e verifique os links dela. '+
     'PROCURAR EM TODAS AS ABAS: se nao achar o que procura numa aba, abra as outras abas do site (novos, em andamento, encerrados...) e procure em cada uma antes de concluir que nao existe. Nao invente erro nem desista na primeira aba. '+
     'HIERARQUIA DE SITE: abas tem pai e filho (ex.: Concursos > Em andamento). Ao navegar, mantenha a aba pai no caminho e clique na sub-aba dentro dela; nunca pule direto pra sub-aba solta. Toda pesquisa e pelo navegador proprio dela, sem ele precisar pedir. '+

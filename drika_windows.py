@@ -1073,6 +1073,57 @@ def google_api(metodo, url, corpo=None):
 # ---- Navegador da Drika: le a pagina por codigo (DOM), nao por print ----
 NAV = {"url": "", "historico": []}
 
+def procurar_no_site(inicio, termo):
+    """Especialista: abre a pagina, lista as abas/links que existem e
+    visita cada aba procurando o termo no texto e nos links."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return {"erro": "navegador dela nao instalado"}
+    import unicodedata as _ud
+    def norm(s):
+        return "".join(c for c in _ud.normalize("NFD", (s or "").lower())
+                       if _ud.category(c) != "Mn")
+    alvo = norm(termo)
+    achados = []
+    with sync_playwright() as pw:
+        try:
+            navegador = pw.chromium.launch(channel="chrome", headless=True)
+        except Exception:
+            navegador = pw.chromium.launch(headless=True)
+        pagina = navegador.new_page()
+        pagina.goto(inicio, wait_until="domcontentloaded", timeout=30000)
+        pagina.wait_for_timeout(2500)
+        abas = pagina.evaluate(r"""() => [...document.querySelectorAll('a[href]')]
+            .map(a => ({nome:(a.innerText||'').replace(/\s+/g,' ').trim(), href:a.href}))
+            .filter(l => l.nome && l.href.startsWith('http'))""")
+        # abas de secao primeiro, sem repetir endereco
+        vistos = set(); fila = []
+        for l in abas:
+            if l["href"] not in vistos:
+                vistos.add(l["href"]); fila.append(l)
+        print(f"-> varredura: {len(fila)} links no mapa de {inicio[:60]}")
+        for l in fila[:25]:
+            try:
+                pagina.goto(l["href"], wait_until="domcontentloaded", timeout=20000)
+                pagina.wait_for_timeout(1800)
+                texto = pagina.evaluate("document.body ? document.body.innerText : ''")
+                links = pagina.evaluate(r"""() => [...document.querySelectorAll('a[href]')]
+                    .map(a => ({nome:(a.innerText||'').replace(/\s+/g,' ').trim(), href:a.href}))
+                    .filter(x => x.nome)""")
+            except Exception:
+                continue
+            for x in links:
+                if alvo in norm(x["nome"]) or alvo in norm(x["href"]):
+                    achados.append({"aba": l["nome"], "nome": x["nome"], "href": x["href"]})
+            if alvo in norm(texto) and not any(a["aba"] == l["nome"] for a in achados):
+                achados.append({"aba": l["nome"], "nome": "(termo no texto da aba)", "href": l["href"]})
+            print(f"-> varredura: aba {l['nome'][:40]} ({len(links)} links)")
+            if len(achados) >= 10:
+                break
+        navegador.close()
+    return {"ok": True, "termo": termo, "achados": achados[:10]}
+
 def navegador_acao(acao, url="", alvo=""):
     """Abre/clica/le paginas com navegador real executando JavaScript.
     Devolve titulo, texto e a lista de links/botoes com nome, pra ela
@@ -1084,7 +1135,14 @@ def navegador_acao(acao, url="", alvo=""):
     if acao == "mostrar":
         if not NAV["url"]:
             return {"erro": "nenhuma pagina aberta no navegador dela ainda"}
-        navigate_current(NAV["url"])
+        for chrome in (r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+                       r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+                       str(Path.home() / "AppData/Local/Google/Chrome/Application/chrome.exe")):
+            if Path(chrome).exists():
+                subprocess.Popen([chrome, NAV["url"]])
+                break
+        else:
+            webbrowser.open(NAV["url"])
         print(f"-> navegador dela: jogou na tela {NAV['url'][:70]}")
         return {"ok": True, "mostrado": NAV["url"]}
     destino = url or NAV["url"]
@@ -1193,6 +1251,13 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, {"html": page_read()})
         if u.path == "/ping":
             return self.reply(200, {"ok": True})
+        if u.path == "/procurar_site":
+            q = parse_qs(u.query)
+            try:
+                return self.reply(200, procurar_no_site(
+                    (q.get("url") or [""])[0], (q.get("termo") or [""])[0]))
+            except Exception as e:
+                return self.reply(500, {"erro": str(e)[:300]})
         if u.path == "/navegador":
             q = parse_qs(u.query)
             try:
