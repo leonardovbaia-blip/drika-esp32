@@ -1074,16 +1074,16 @@ async function atalhoDireto(texto){
  if(m=t.match(/(?:toca|tocar|poe|coloca)\s+(?:a\s+musica\s+|musica\s+)?(.+)/)){
    const nome=m[1].replace(/\s+no youtube.*$/,'').trim();
    if(nome && !/^(o\s+)?(youtube|video)$/.test(nome)){
-     await executar('pc_control',{action:'youtube_play',text:nome});
+     await runFn('pc_control',{action:'youtube_play',text:nome});
      return 'Certo, tocando '+nome+'.';
    }
  }
- if(/abre.*youtube/.test(t)){await executar('pc_control',{action:'open_url',text:'https://www.youtube.com'});return 'Certo, YouTube aberto.';}
- if(/joga.*tela|mostra.*tela/.test(t)){await executar('navegador',{action:'mostrar'});return 'Certo, joguei na tela.';}
- if(/aumenta.*volume/.test(t)){await executar('pc_control',{action:'volume_up'});return 'Certo, volume aumentado.';}
- if(/diminui.*volume/.test(t)){await executar('pc_control',{action:'volume_down'});return 'Certo, volume diminuido.';}
- if(/desliga.*tv/.test(t)){await executar('tv_control',{action:'power'});return 'Certo, TV desligada.';}
- if(/liga.*tv/.test(t)){await executar('tv_control',{action:'power'});return 'Certo, TV ligada.';}
+ if(/abre.*youtube/.test(t)){await runFn('pc_control',{action:'open_url',text:'https://www.youtube.com'});return 'Certo, YouTube aberto.';}
+ if(/joga.*tela|mostra.*tela/.test(t)){await runFn('navegador',{action:'mostrar'});return 'Certo, joguei na tela.';}
+ if(/aumenta.*volume/.test(t)){await runFn('pc_control',{action:'volume_up'});return 'Certo, volume aumentado.';}
+ if(/diminui.*volume/.test(t)){await runFn('pc_control',{action:'volume_down'});return 'Certo, volume diminuido.';}
+ if(/desliga.*tv/.test(t)){await runFn('tv_control',{action:'power'});return 'Certo, TV desligada.';}
+ if(/liga.*tv/.test(t)){await runFn('tv_control',{action:'power'});return 'Certo, TV ligada.';}
  return null;
 }
 async function pensarEFalar(texto){
@@ -1122,7 +1122,7 @@ async function pensarEFalar(texto){
     'RACIOCINIO: em pedido com varias partes, monte a sequencia na cabeca e execute passo a passo no mesmo turno, conferindo cada resultado antes do proximo. Confirmar que entendeu nao e executar: so diga que fez depois da funcao voltar com sucesso. Se travar num passo, troque de caminho sozinha em vez de parar e prometer. '+
     'PESQUISA PADRAO: toda busca e pelo navegador proprio dela, lendo por codigo. So abra o Google no Chrome visivel do PC quando ele pedir explicitamente pra abrir no navegador dele. NUNCA prometa pesquisar depois nem diga que vai tentar mais tarde: resolva no mesmo turno. Se um link nao abrir, tente outro resultado; se nenhum abrir, responda com o documento ja carregado (doc_query) e o que voce sabe, dizendo o que faltou confirmar. Pedido de estrategia/opiniao sobre concurso: consulte o edital carregado e responda com a analise, sem depender de link novo. '+
     'NUNCA invente endereco de pagina: so abra URL que veio de resultado de busca ou de link listado pelo navegador dela. Pra chegar numa secao, abra a pagina inicial do site e clique nas abas/links pelo nome, um por um. '+
-    'ESPECIALISTA EM PROCURA: pra achar concurso/edital/arquivo num site, use procurar_no_site com a pagina de concursos e o termo; ela varre todas as abas que existem. So diga que nao achou depois da varredura voltar vazia, e mesmo assim tente doc_find em seguida. Nunca pergunte se ele quer que continue: continue sozinha ate achar ou esgotar as abas e a busca. '+
+    'ESPECIALISTA EM PROCURA: pra achar concurso/edital/arquivo, primeiro doc_find com o nome completo (busca direta, cai na pagina oficial). So se falhar, procurar_no_site. Nunca pergunte se ele quer que continue: continue sozinha ate achar. '+
     'MAPA DO SITE: o navegador dela lista os links que EXISTEM na pagina, com nome e endereco. Verifique esse mapa e clique somente em link listado; nunca tente caminho que voce acha que existe. Se o link nao estiver no mapa, ele nao existe ali: abra outra aba do mapa e verifique os links dela. '+
     'PROCURAR EM TODAS AS ABAS: se nao achar o que procura numa aba, abra as outras abas do site (novos, em andamento, encerrados...) e procure em cada uma antes de concluir que nao existe. Nao invente erro nem desista na primeira aba. '+
     'HIERARQUIA DE SITE: abas tem pai e filho (ex.: Concursos > Em andamento). Ao navegar, mantenha a aba pai no caminho e clique na sub-aba dentro dela; nunca pule direto pra sub-aba solta. Toda pesquisa e pelo navegador proprio dela, sem ele precisar pedir. '+
