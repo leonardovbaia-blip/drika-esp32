@@ -1292,7 +1292,7 @@ function pararAgente(){
 conv.onclick=()=>{
   if(conversaLivre){conversaLivre=false;try{recVoz&&recVoz.stop()}catch(e){}speechSynthesis.cancel();if(audioFala)audioFala.pause();falandoVoz=false;
     conv.textContent='CONVERSAR';conv.style.background='#a855f7';status('conversa encerrada');return}
-  if(!SR){iniciarAgente();return}
+  if(!SR){status('usa o Chrome pra ela te ouvir');return}
   conversaLivre=true;agentOn=true;
   conv.textContent='ENCERRAR';conv.style.background='#ef4444';
   // so comeca a escutar DEPOIS que a saudacao termina (antes ela ouvia a
