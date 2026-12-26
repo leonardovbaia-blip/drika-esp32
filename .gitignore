@@ -1,0 +1,8 @@
+secrets.h
+ponte_config.json
+client_secrets.json
+memoria_drika.json
+estado_drika.json
+documento_atual.json
+__pycache__/
+pagina/
