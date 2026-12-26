@@ -1244,7 +1244,15 @@ class Handler(BaseHTTPRequestHandler):
                 "redirect_uri": "http://127.0.0.1:8765/google/callback",
                 "grant_type": "authorization_code"}).encode()
             req = urllib.request.Request("https://oauth2.googleapis.com/token", data=dados)
-            r = json.loads(urllib.request.urlopen(req, timeout=15).read())
+            try:
+                r = json.loads(urllib.request.urlopen(req, timeout=15).read())
+            except Exception as e:
+                # codigo ja usado (aba antiga recarregando): nao quebra a ponte
+                print("-> login Google ignorado (codigo reutilizado):", e)
+                corpo = "<h2>Esse login ja foi usado. Feche esta aba e abra /google/conectar de novo se precisar.</h2>".encode()
+                self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(corpo))); self.end_headers()
+                self.wfile.write(corpo); return
             g.update({"access_token": r["access_token"], "refresh_token": r.get("refresh_token", ""),
                       "expira": time.time() + int(r.get("expires_in", 3600))})
             cfg_save(google=g)
