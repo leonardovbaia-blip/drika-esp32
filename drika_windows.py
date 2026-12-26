@@ -1105,43 +1105,29 @@ def navegador_acao(acao, url="", alvo=""):
             pass
         pagina.wait_for_timeout(2500)  # SPA monta os links depois
         if acao == "clicar" and alvo:
+            # so clica em link que EXISTE na pagina: acha pelo nome no mapa
+            # de links e navega pro href exato dele. Nada de tentar caminho.
             antes = pagina.url
-            try:
-                pagina.get_by_role("link", name=alvo).first.click(timeout=8000)
-            except Exception:
-                pagina.get_by_text(alvo, exact=False).first.click(timeout=8000)
+            href = pagina.evaluate("""(alvo) => {
+              const limpo = s => (s||'').replace(/\s+/g,' ').trim().toLowerCase();
+              const links = [...document.querySelectorAll('a[href]')];
+              const exato = links.find(a => limpo(a.innerText) === limpo(alvo));
+              const parcial = links.find(a => limpo(a.innerText).includes(limpo(alvo)));
+              const achado = exato || parcial;
+              return achado ? achado.href : null;
+            }""", alvo)
+            if not href:
+                navegador.close()
+                return {"erro": f"link '{alvo}' nao existe nesta pagina; veja os links listados"}
+            pagina.goto(href, wait_until="domcontentloaded", timeout=30000)
             try:
                 pagina.wait_for_load_state("networkidle", timeout=15000)
             except Exception:
                 pass
             pagina.wait_for_timeout(2500)
             NAV["historico"].append(antes)
+            print(f"-> navegador dela: link existente {href[:70]}")
         NAV["url"] = pagina.url
-        # hierarquia: abas irmas e subordinadas. Se o clique caiu em pagina
-        # vazia, tenta as variantes de caminho e fica na que tiver links
-        if acao == "clicar":
-            from urllib.parse import urlparse as _up
-            def _conta_links():
-                return pagina.evaluate("document.querySelectorAll('a[href]').length")
-            if _conta_links() == 0:
-                _p = _up(pagina.url); _antes = [s for s in _up(destino).path.split("/") if s]
-                _seg = [s for s in _p.path.split("/") if s]
-                variantes = []
-                if _seg:
-                    if _antes:
-                        variantes.append("/".join(_antes[:-1] + [_seg[-1]]))  # aba irma
-                        variantes.append("/".join(_antes + [_seg[-1]]))       # subordinada
-                    variantes.append(_seg[-1])
-                for _v in variantes:
-                    _tentativa = f"{_p.scheme}://{_p.netloc}/{_v}/"
-                    if _tentativa == pagina.url:
-                        continue
-                    pagina.goto(_tentativa, wait_until="domcontentloaded", timeout=30000)
-                    pagina.wait_for_timeout(2500)
-                    print(f"-> navegador dela: tentou {_tentativa} ({_conta_links()} links)")
-                    if _conta_links() > 0:
-                        break
-                NAV["url"] = pagina.url
         dados = pagina.evaluate(r"""() => {
           const limpo = s => (s||'').replace(/\s+/g,' ').trim();
           const links = [...document.querySelectorAll('a[href]')]
