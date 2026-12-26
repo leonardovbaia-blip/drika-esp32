@@ -1068,9 +1068,16 @@ def buscar_mojeek(termo, limite=10):
     try:
         import re, urllib.request
         from html import unescape
-        url = "https://www.mojeek.com/search?q=" + quote_plus(termo)
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        html = urllib.request.urlopen(req, timeout=10).read().decode(errors="ignore")
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            nav = pw.chromium.launch(headless=True)
+            pag = nav.new_page(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                                          "AppleWebKit/537.36 Chrome/131.0 Safari/537.36")
+            pag.goto("https://www.mojeek.com/search?q=" + quote_plus(termo),
+                     timeout=20000, wait_until="domcontentloaded")
+            pag.wait_for_timeout(1200)
+            html = pag.content()
+            nav.close()
         res = []
         for m in re.finditer(r'<a[^>]+href="(https?://[^"]+)"[^>]*>(.*?)</a>', html, re.S):
             link, titulo = unescape(m.group(1)), re.sub("<[^>]+>", "", unescape(m.group(2))).strip()
