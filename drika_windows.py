@@ -1193,10 +1193,15 @@ class Handler(BaseHTTPRequestHandler):
                     link = item.get("link", "")
                     if not link.startswith("http"):
                         continue
-                    try:
-                        texto = fetch_texto(link, limite=12000)
-                    except Exception:
-                        continue
+                    texto = ""
+                    nav = navegador_acao("abrir", url=link)
+                    if nav.get("ok"):
+                        texto = nav.get("texto", "")
+                    if len(texto.strip()) < 400:
+                        try:
+                            texto = fetch_texto(link, limite=12000)
+                        except Exception:
+                            continue
                     if len(texto.strip()) < 400:
                         continue
                     amostra = _norm((item.get("titulo") or "") + " " + texto[:6000])

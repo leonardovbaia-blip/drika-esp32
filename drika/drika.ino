@@ -787,7 +787,7 @@ async function runFn(name,a){
    // abre o Google no Chrome (ele ve a pesquisa) E le o conteudo das
    // paginas dos resultados, pra responder com o assunto completo e
    // nao so com o resumo da pagina de busca
-   const g=await ponte('/search_google?q='+encodeURIComponent(a.q||''));
+   const g=null;
    const r=await ponte('/pesquisa?q='+encodeURIComponent(a.q||''));
    if(!g&&!r)return {erro:'busca nao respondeu'};
    const saida={ok:true,pagina_google:(g&&g.pagina_google)||'',
@@ -1094,7 +1094,7 @@ async function pensarEFalar(texto){
     'Se uma busca voltar fraca ou um link falhar, tente outra busca e outros resultados antes de concluir; nao invente edital nem numero de questoes sem fonte lida. '+
     'NUNCA mande ele procurar nada: quem procura, abre e le e voce. Abrir a pagina inicial de um site nao e acessar o documento. Nao invente erro (404, removido) sem a funcao ter retornado esse erro. Se ele pedir pra acessar um edital/documento, chame doc_find direto. '+
     'RACIOCINIO: em pedido com varias partes, monte a sequencia na cabeca e execute passo a passo no mesmo turno, conferindo cada resultado antes do proximo. Confirmar que entendeu nao e executar: so diga que fez depois da funcao voltar com sucesso. Se travar num passo, troque de caminho sozinha em vez de parar e prometer. '+
-    'PESQUISA SEMPRE NO GOOGLE: toda pesquisa abre o Google no Chrome do PC pra ele acompanhar. NUNCA prometa pesquisar depois nem diga que vai tentar mais tarde: resolva no mesmo turno. Se um link nao abrir, tente outro resultado; se nenhum abrir, responda com o documento ja carregado (doc_query) e o que voce sabe, dizendo o que faltou confirmar. Pedido de estrategia/opiniao sobre concurso: consulte o edital carregado e responda com a analise, sem depender de link novo. '+
+    'PESQUISA PADRAO: toda busca e pelo navegador proprio dela, lendo por codigo. So abra o Google no Chrome visivel do PC quando ele pedir explicitamente pra abrir no navegador dele. NUNCA prometa pesquisar depois nem diga que vai tentar mais tarde: resolva no mesmo turno. Se um link nao abrir, tente outro resultado; se nenhum abrir, responda com o documento ja carregado (doc_query) e o que voce sabe, dizendo o que faltou confirmar. Pedido de estrategia/opiniao sobre concurso: consulte o edital carregado e responda com a analise, sem depender de link novo. '+
     'NAVEGADOR PROPRIO: voce tem um navegador que le a pagina por codigo e lista os links com nome. Em site de banca/portal ou quando a leitura comum nao enxergar os links, abra com navegador, escolha o link pelo nome e clique nele, ate chegar no documento. '+
     'METODO DE PESQUISA: a busca ja volta com as fontes abertas, lidas e conferidas no assunto. Responda somente com o que esta nas fontes, citando de onde veio; se as fontes nao responderem, pesquise de novo com outros termos antes de concluir. '+
     'NAVEGAR COMO HUMANO: pesquisar nao e so ler a pagina de resultados. Entre nos sites: abra o melhor resultado com web_open ou clicando no link com pc_see+click, leia o conteudo, role a pagina, volte e abra outro se precisar, ate ter a informacao completa. PDF de edital: ele e baixado pra pasta Downloads/Drika, aberto no Chrome e guardado inteiro; responda pelo conteudo dele, nao pelo resumo da busca. '+
