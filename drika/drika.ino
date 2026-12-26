@@ -327,7 +327,7 @@ async function tvApp(id){
 <script>
 let spoken='';
 async function req(u){try{return await(await fetch(u)).json()}catch(e){return null}}
-let audioFala=null, falandoVoz=false, ultimaFala='', ultimoComando='', memorias='';
+let audioFala=null, falandoVoz=false, ultimaFala='', ultimoComando='', ultimoComandoQuando=0, memorias='';
 async function fala(t){
   ultimaFala=t.toLowerCase();
   // voz com personalidade via OpenAI TTS; se falhar, voz do navegador
@@ -1199,9 +1199,10 @@ async function loopConversa(){
       const falaLimpa=semAcento(ultimaFala);
       const palavras=tl.split(/\s+/).filter(w=>w.length>3);
       const eco=palavras.filter(w=>falaLimpa.includes(w)).length;
-      if(palavras.length&&eco/palavras.length>0.5){ouvir();return}
+      if(palavras.length>3&&eco/palavras.length>0.85){ouvir();return}
     }
-    if(tl===ultimoComando){ouvir();return}
+    if(tl===ultimoComando&&Date.now()-ultimoComandoQuando<8000){ouvir();return}
+    ultimoComandoQuando=Date.now();
     ultimoComando=tl;
     processando=true;
     status('pensando...');
