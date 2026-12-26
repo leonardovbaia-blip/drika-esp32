@@ -1092,14 +1092,23 @@ def navegador_acao(acao, url="", alvo=""):
         except Exception:
             navegador = pw.chromium.launch(headless=True)
         pagina = navegador.new_page()
-        pagina.goto(destino, wait_until="networkidle", timeout=30000)
+        pagina.goto(destino, wait_until="domcontentloaded", timeout=30000)
+        try:
+            pagina.wait_for_load_state("networkidle", timeout=15000)
+        except Exception:
+            pass
+        pagina.wait_for_timeout(2500)  # SPA monta os links depois
         if acao == "clicar" and alvo:
             antes = pagina.url
             try:
                 pagina.get_by_role("link", name=alvo).first.click(timeout=8000)
             except Exception:
                 pagina.get_by_text(alvo, exact=False).first.click(timeout=8000)
-            pagina.wait_for_load_state("networkidle", timeout=20000)
+            try:
+                pagina.wait_for_load_state("networkidle", timeout=15000)
+            except Exception:
+                pass
+            pagina.wait_for_timeout(2500)
             NAV["historico"].append(antes)
         NAV["url"] = pagina.url
         dados = pagina.evaluate(r"""() => {
