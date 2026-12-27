@@ -1073,7 +1073,7 @@ def buscar_mojeek(termo, limite=10):
             nav = pw.chromium.launch(headless=True)
             pag = nav.new_page(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                                           "AppleWebKit/537.36 Chrome/131.0 Safari/537.36")
-            pag.goto("https://www.mojeek.com/search?q=" + quote_plus(termo),
+            pag.goto("https://www.ecosia.org/search?q=" + quote_plus(termo),
                      timeout=20000, wait_until="domcontentloaded")
             pag.wait_for_timeout(1200)
             html = pag.content()
@@ -1081,14 +1081,14 @@ def buscar_mojeek(termo, limite=10):
         res = []
         for m in re.finditer(r'<a[^>]+href="(https?://[^"]+)"[^>]*>(.*?)</a>', html, re.S):
             link, titulo = unescape(m.group(1)), re.sub("<[^>]+>", "", unescape(m.group(2))).strip()
-            if titulo and "mojeek.com" not in link and all(r["link"] != link for r in res):
+            if titulo and "ecosia.org" not in link and all(r["link"] != link for r in res):
                 res.append({"titulo": titulo, "link": link, "resumo": ""})
             if len(res) >= limite:
                 break
-        print(f"-> Mojeek: {len(res)} resultados pra {termo[:50]}")
+        print(f"-> Ecosia: {len(res)} resultados pra {termo[:50]}")
         return res
     except Exception as e:
-        print("-> Mojeek falhou:", e)
+        print("-> Ecosia falhou:", e)
         return []
 
 def buscar_resultados(termo, limite=10):
