@@ -721,6 +721,9 @@ def pc_action(body):
         else:
             webbrowser.open(destino)
         return f"tocando: {text}"
+    if action == "lembrete":
+        return agendar_lembrete(int(body.get("minutos") or 0),
+                                str(body.get("text") or "lembrete"))
     if action in ("telegram_send", "telegram_poll", "telegram_pdf"):
         token = CFG.get("telegram_token", "")
         chat = str(CFG.get("telegram_chat", ""))
@@ -1090,6 +1093,29 @@ def buscar_mojeek(termo, limite=10):
     except Exception as e:
         print("-> Ecosia falhou:", e)
         return []
+
+LEMBRETES = []
+def agendar_lembrete(minutos, texto):
+    import threading, time as _t
+    def dispara():
+        _t.sleep(max(1, minutos) * 60)
+        try:
+            import urllib.request
+            token = CFG.get("telegram_token", "")
+            chat = str(CFG.get("telegram_chat", ""))
+            req = urllib.request.Request(
+                f"https://api.telegram.org/bot{token}/sendMessage",
+                data=json.dumps({"chat_id": chat,
+                                 "text": "Lembrete da Drika: " + texto}).encode(),
+                method="POST", headers={"Content-Type": "application/json"})
+            urllib.request.urlopen(req, timeout=15).read()
+            print("-> lembrete disparado:", texto)
+        except Exception as e:
+            print("-> lembrete falhou:", e)
+    threading.Thread(target=dispara, daemon=True).start()
+    LEMBRETES.append((minutos, texto))
+    print(f"-> lembrete agendado em {minutos} min: {texto}")
+    return {"ok": True, "minutos": minutos, "texto": texto}
 
 def buscar_searxng(termo, limite=10):
     """Buscador proprio dela (SearXNG local): junta dezenas de fontes."""
