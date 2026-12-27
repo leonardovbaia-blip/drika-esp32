@@ -1107,12 +1107,11 @@ def escuta_wakeword():
         import openwakeword
         openwakeword.utils.download_models()
         modelo_local = os.path.join(os.path.dirname(os.path.abspath(__file__)), "drika.onnx")
-        if os.path.exists(modelo_local):
-            oww = Model(wakeword_models=[modelo_local])
-            nome = "drika"
-        else:
-            oww = Model(wakeword_models=["hey_jarvis"])
-            nome = "hey_jarvis"
+        if not os.path.exists(modelo_local):
+            print("-> wake word desligada (sem drika.onnx; hey_jarvis removido a pedido)")
+            return
+        oww = Model(wakeword_models=[modelo_local])
+        nome = "drika"
         print(f"-> wake word ativa: fala '{nome}' que a Drika acorda")
         def callback(indata, frames, time_info, status):
             audio = (indata[:, 0] * 32767).astype(np.int16)
@@ -1177,7 +1176,7 @@ def buscar_resultados(termo, limite=10):
     import re
     import urllib.request
     from html import unescape
-    res = buscar_searxng(termo, limite) + buscar_mojeek(termo, limite) + buscar_brave(termo, limite) + buscar_google(termo, limite)
+    res = buscar_searxng(termo, limite)  # so o buscador dela; Ecosia/Google/Bing fora
     try:
         url = "https://www.bing.com/search?q=" + quote_plus(termo) + "&setlang=pt-BR"
         req = urllib.request.Request(url, headers={
@@ -1467,7 +1466,18 @@ class Handler(BaseHTTPRequestHandler):
             # metodo fixo: buscar -> abrir -> ler -> conferir assunto -> fontes
             termo = corrige_escuta((parse_qs(u.query).get("q") or [""])[0])
             try:
-                candidatos = buscar_resultados(termo, limite=10)
+                candidatos = []
+                # memoria de sucesso: documento que ja achou antes vai direto
+                try:
+                    _cache = json.loads((Path.home() / "Documents" / "Drika" /
+                                         "ultimos_docs.json").read_text(encoding="utf-8"))
+                    for _d in _cache:
+                        if any(w in termo.lower() for w in _d.get("termo", "").lower().split() if len(w) > 4):
+                            candidatos.append({"titulo": _d.get("titulo", ""), "link": _d["link"]})
+                            print(f"-> doc lembrado, indo direto: {_d['link'][:70]}")
+                except Exception:
+                    pass
+                candidatos += buscar_resultados(termo, limite=10)
                 if len(candidatos) < 5:
                     for variante in (termo + " pdf", termo.replace("PCTO", "PC TO"),
                                      termo.replace("pcto", "pc to")):
@@ -1507,6 +1517,17 @@ class Handler(BaseHTTPRequestHandler):
                                    "conteudo": texto[:6000]})
                     print(f"-> fonte lida: {link[:70]} ({len(texto)} caracteres)")
                 print(f"-> pesquisa: {termo[:60]} ({len(fontes)} fontes conferidas)")
+                try:
+                    _pasta = Path.home() / "Documents" / "Drika"
+                    _pasta.mkdir(parents=True, exist_ok=True)
+                    _arq = _pasta / "ultimos_docs.json"
+                    _cache = json.loads(_arq.read_text(encoding="utf-8")) if _arq.exists() else []
+                    for _f in fontes:
+                        _cache = [c for c in _cache if c.get("link") != _f["link"]]
+                        _cache.insert(0, {"termo": termo, "titulo": _f.get("titulo"), "link": _f["link"]})
+                    _arq.write_text(json.dumps(_cache[:20], ensure_ascii=False), encoding="utf-8")
+                except Exception as _e:
+                    print("-> nao salvou doc lembrado:", _e)
                 return self.reply(200, {"ok": True, "termo": termo, "fontes": fontes})
             except Exception as e:
                 return self.reply(500, {"erro": str(e)})
