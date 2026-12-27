@@ -1091,12 +1091,29 @@ def buscar_mojeek(termo, limite=10):
         print("-> Ecosia falhou:", e)
         return []
 
+def buscar_searxng(termo, limite=10):
+    """Buscador proprio dela (SearXNG local): junta dezenas de fontes."""
+    try:
+        import urllib.request
+        url = ("http://127.0.0.1:8888/search?q=" + quote_plus(termo) +
+               "&format=json&language=pt-BR")
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        dados = json.loads(urllib.request.urlopen(req, timeout=15).read())
+        res = [{"titulo": r.get("title", ""), "link": r.get("url", ""),
+                "resumo": r.get("content", "")}
+               for r in dados.get("results", [])[:limite] if r.get("url")]
+        print(f"-> SearXNG dela: {len(res)} resultados pra {termo[:50]}")
+        return res
+    except Exception as e:
+        print("-> SearXNG nao respondeu (Docker ligado?):", e)
+        return []
+
 def buscar_resultados(termo, limite=10):
     termo = corrige_escuta(termo)
     import re
     import urllib.request
     from html import unescape
-    res = buscar_mojeek(termo, limite) + buscar_brave(termo, limite) + buscar_google(termo, limite)
+    res = buscar_searxng(termo, limite) + buscar_mojeek(termo, limite) + buscar_brave(termo, limite) + buscar_google(termo, limite)
     try:
         url = "https://www.bing.com/search?q=" + quote_plus(termo) + "&setlang=pt-BR"
         req = urllib.request.Request(url, headers={
