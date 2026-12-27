@@ -118,3 +118,12 @@ A ponte escuta na rede local (porta 8765), travada por origem da página da plac
 - Nunca envie foto de `secrets.h`, `ponte_config.json` ou `client_secrets.json`: eles contêm chaves e tokens. Se expuser, revogue e gere novos.
 - O print da tela usado na visão vai para a OpenAI; não peça clique com senha ou conversa privada aberta.
 - A ponte só aceita comandos da página da placa com o token certo.
+
+
+## Buscador próprio (SearXNG)
+
+A ponte pergunta primeiro para um SearXNG local (buscador que junta dezenas de fontes, sem captcha e sem chave), com Google/Bing/DuckDuckGo de reserva.
+
+1. Instale o Docker Desktop (no Windows, rode `wsl --install` como administrador e reinicie se pedir).
+2. Na pasta do projeto: `docker compose -f docker-compose-searxng.yml up -d`
+3. Abra `http://127.0.0.1:8888` para conferir. O `searxng/settings.yml` já vem com o formato JSON ligado, que é o que a ponte lê.
