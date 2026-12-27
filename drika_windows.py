@@ -1094,6 +1094,44 @@ def buscar_mojeek(termo, limite=10):
         print("-> Ecosia falhou:", e)
         return []
 
+
+def escuta_wakeword():
+    """Fica ouvindo o microfone do PC esperando a wake word.
+    Modelo pronto 'hey_jarvis' por enquanto; troca pra drika.onnx
+    quando o modelo treinado existir na pasta."""
+    import os
+    try:
+        import sounddevice as sd
+        import numpy as np
+        from openwakeword.model import Model
+        import openwakeword
+        openwakeword.utils.download_models()
+        modelo_local = os.path.join(os.path.dirname(os.path.abspath(__file__)), "drika.onnx")
+        if os.path.exists(modelo_local):
+            oww = Model(wakeword_models=[modelo_local])
+            nome = "drika"
+        else:
+            oww = Model(wakeword_models=["hey_jarvis"])
+            nome = "hey_jarvis"
+        print(f"-> wake word ativa: fala '{nome}' que a Drika acorda")
+        def callback(indata, frames, time_info, status):
+            audio = (indata[:, 0] * 32767).astype(np.int16)
+            pred = oww.predict(audio)
+            for chave, score in pred.items():
+                if score > 0.5:
+                    print(f"-> wake word detectada ({chave} {score:.2f}), acordando a Drika")
+                    import webbrowser
+                    webbrowser.open("http://192.168.0.201")
+                    oww.reset()
+        with sd.InputStream(samplerate=16000, channels=1, dtype="float32",
+                            blocksize=1280, callback=callback):
+            import time as _t
+            while True:
+                _t.sleep(1)
+    except Exception as e:
+        print("-> wake word nao ligou:", e)
+        print("   instala: pip install sounddevice")
+
 LEMBRETES = []
 def agendar_lembrete(minutos, texto):
     import threading, time as _t
@@ -1913,6 +1951,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    import threading as _th
+    _th.Thread(target=escuta_wakeword, daemon=True).start()
     # escuta na rede de casa; token + origem travam quem pode pedir acoes
     try:
         lan_ip = socket.gethostbyname(socket.gethostname())
