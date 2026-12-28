@@ -131,7 +131,9 @@ A ponte pergunta primeiro para um SearXNG local (buscador que junta dezenas de f
 
 ## Tela OLED e bateria
 
-![Diagrama de ligacao](docs/diagrama-ligacao.png)
+![Diagrama de ligacao](docs/diagrama-ligacao-realista.webp)
+
+Pinos do diagrama: OLED SDA=21 SCL=22; INMP441 SD=32 WS=25 SCK=26; MAX98357A BCLK=26 LRC=25 DIN=27.
 
 - OLED 0,96" I2C: GND->GND, VCC->3V3, SCL->D22, SDA->D21 (placa desligada ao soldar).
 - Bateria no VIN aceita 5-12V; modulo reaproveitado com saida ~4V tambem funciona.
