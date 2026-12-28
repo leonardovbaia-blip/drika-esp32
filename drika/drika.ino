@@ -530,7 +530,7 @@ const FUNCS=[
   parameters:{type:'object',properties:{
    action:{type:'string',enum:['shutdown','restart','sleep','lock','volume_up','volume_down','mute',
      'play_pause','next_track','prev_track','type_text','press_key','hotkey','click','double_click',
-     'right_click','move_mouse','drag','scroll','open_url','google_search','youtube_search','youtube_play','make_pdf','smartthings_cmd','telegram_send','telegram_poll','telegram_pdf','open_settings','open_app']},
+     'right_click','move_mouse','drag','scroll','open_url','google_search','youtube_search','youtube_play','make_pdf','telegram_send','telegram_poll','telegram_pdf','open_settings','open_app']},
    text:{type:'string',description:'texto pra digitar, termo de busca ou conteudo do Telegram/PDF'},
    titulo:{type:'string',description:'titulo do PDF ou pergunta da questao do Telegram'},
    opcoes:{type:'array',items:{type:'string'},description:'alternativas A, B, C e D da questao do Telegram'},

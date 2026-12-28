@@ -778,25 +778,6 @@ def pc_action(body):
             headers={"Content-Type": f"multipart/form-data; boundary={limite}"})
         urllib.request.urlopen(req, timeout=30).read()
         return "PDF enviado pro Telegram"
-    if action == "smartthings_cmd":
-        token = CFG.get("smartthings_token", "")
-        device = str(body.get("device") or "")
-        comando = str(body.get("text") or "")
-        if not token or not device or not comando:
-            raise ValueError("falta token, aparelho ou comando SmartThings")
-        import urllib.request
-        partes = comando.split(":")
-        cap = partes[0]
-        cmd = partes[1] if len(partes) > 1 else "on"
-        corpo = json.dumps({"commands": [{"component": "main", "capability": cap,
-                                          "command": cmd}]}).encode()
-        req = urllib.request.Request(
-            f"https://api.smartthings.com/v1/devices/{device}/commands",
-            data=corpo, method="POST",
-            headers={"Authorization": f"Bearer {token}",
-                     "Content-Type": "application/json"})
-        urllib.request.urlopen(req, timeout=10).read()
-        return f"SmartThings: {cap} {cmd} enviado"
     if action == "make_pdf":
         titulo = str(body.get("titulo") or "Resumo")[:120]
         texto = str(body.get("text") or "")
@@ -1007,92 +988,7 @@ def corrige_escuta(termo):
     return _re.sub(r"sebrae?sp", "cebraspe", termo, flags=_re.I)
 
 
-def buscar_google(termo, limite=10):
-    """Google de verdade pelo navegador dela (Playwright), lendo os resultados."""
-    try:
-        from playwright.sync_api import sync_playwright
-    except Exception:
-        return []
-    res = []
-    try:
-        with sync_playwright() as pw:
-            perfil = str(DADOS / "navegador_dela")
-            ctx = pw.chromium.launch_persistent_context(
-                perfil, headless=True, locale="pt-BR",
-                user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                           "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
-                args=["--disable-blink-features=AutomationControlled"])
-            nav = ctx
-            pag = ctx.new_page()
-            pag.goto("https://www.google.com/search?q=" + quote_plus(termo) + "&hl=pt-BR",
-                     timeout=20000, wait_until="domcontentloaded")
-            pag.wait_for_timeout(1500)
-            if "sorry" in pag.url or "captcha" in pag.content().lower()[:5000]:
-                print("-> Google pediu captcha, caindo pro Bing/DuckDuckGo")
-                nav.close(); return []
-            links = pag.evaluate("""() => Array.from(document.querySelectorAll('a'))
-              .filter(a => a.querySelector('h3') && a.href.startsWith('http'))
-              .map(a => ({titulo: a.querySelector('h3').innerText, link: a.href}))""")
-            nav.close()
-        vistos = set()
-        for l in links:
-            if l["link"] in vistos or "google." in l["link"]:
-                continue
-            vistos.add(l["link"])
-            res.append({"titulo": l["titulo"], "link": l["link"], "resumo": ""})
-            if len(res) >= limite:
-                break
-        print(f"-> Google dela: {len(res)} resultados pra {termo[:50]}")
-    except Exception as e:
-        print("-> Google dela falhou:", e)
-    return res
 
-def buscar_brave(termo, limite=10):
-    chave = CFG.get("brave_key", "")
-    if not chave:
-        return []
-    try:
-        import urllib.request
-        url = ("https://api.search.brave.com/res/v1/web/search?q=" +
-               quote_plus(termo) + f"&count={limite}&country=BR&search_lang=pt")
-        req = urllib.request.Request(url, headers={
-            "Accept": "application/json", "X-Subscription-Token": chave})
-        dados = json.loads(urllib.request.urlopen(req, timeout=10).read())
-        res = [{"titulo": r.get("title", ""), "link": r.get("url", ""),
-                "resumo": r.get("description", "")}
-               for r in dados.get("web", {}).get("results", []) if r.get("url")]
-        print(f"-> Brave: {len(res)} resultados pra {termo[:50]}")
-        return res
-    except Exception as e:
-        print("-> Brave falhou:", e)
-        return []
-
-def buscar_mojeek(termo, limite=10):
-    try:
-        import re, urllib.request
-        from html import unescape
-        from playwright.sync_api import sync_playwright
-        with sync_playwright() as pw:
-            nav = pw.chromium.launch(headless=True)
-            pag = nav.new_page(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                                          "AppleWebKit/537.36 Chrome/131.0 Safari/537.36")
-            pag.goto("https://www.ecosia.org/search?q=" + quote_plus(termo),
-                     timeout=20000, wait_until="domcontentloaded")
-            pag.wait_for_timeout(1200)
-            html = pag.content()
-            nav.close()
-        res = []
-        for m in re.finditer(r'<a[^>]+href="(https?://[^"]+)"[^>]*>(.*?)</a>', html, re.S):
-            link, titulo = unescape(m.group(1)), re.sub("<[^>]+>", "", unescape(m.group(2))).strip()
-            if titulo and "ecosia.org" not in link and all(r["link"] != link for r in res):
-                res.append({"titulo": titulo, "link": link, "resumo": ""})
-            if len(res) >= limite:
-                break
-        print(f"-> Ecosia: {len(res)} resultados pra {termo[:50]}")
-        return res
-    except Exception as e:
-        print("-> Ecosia falhou:", e)
-        return []
 
 
 def escuta_wakeword():
