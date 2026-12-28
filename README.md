@@ -127,3 +127,10 @@ A ponte pergunta primeiro para um SearXNG local (buscador que junta dezenas de f
 1. Instale o Docker Desktop (no Windows, rode `wsl --install` como administrador e reinicie se pedir).
 2. Na pasta do projeto: `docker compose -f docker-compose-searxng.yml up -d`
 3. Abra `http://127.0.0.1:8888` para conferir. O `searxng/settings.yml` já vem com o formato JSON ligado, que é o que a ponte lê.
+
+## Estado em 27/12/2026
+- OLED 0,96" I2C soldado (GND, VCC→3V3, SCL→D22, SDA→D21): rostinho aceso.
+- Alimentacao por bateria via modulo reaproveitado, saida ~4V no VIN.
+- Lembretes por voz (Telegram), busca somente SearXNG + doc_find,
+  documento ja encontrado e lembrado e aberto direto.
+- Wake word: somente com modelo proprio "Drika" (drika.onnx); sem substituto.
