@@ -164,3 +164,11 @@ A ponte pergunta primeiro para um SearXNG local (buscador que junta dezenas de f
 - Lembretes por voz (Telegram), busca somente SearXNG + doc_find,
   documento ja encontrado e lembrado e aberto direto.
 - Wake word: somente com modelo proprio "Drika" (drika.onnx); sem substituto.
+
+
+## Varredura 28/12/2026
+- Removidos arquivos temporarios de geracao de imagem.
+- Busca ativa: somente SearXNG + doc_find (funcoes antigas de outros
+  buscadores permanecem no codigo, sem uso, para referencia).
+- SmartThings: codigo legado presente, sem uso; nao reativar sem decisao.
+- Wake word: somente modelo proprio drika.onnx.

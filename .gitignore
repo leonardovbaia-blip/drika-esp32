@@ -6,3 +6,5 @@ estado_drika.json
 documento_atual.json
 __pycache__/
 pagina/
+__pycache__/
+*.pyc
