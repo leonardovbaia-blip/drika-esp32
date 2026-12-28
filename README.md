@@ -49,7 +49,7 @@ Assistente de voz pessoal rodando numa **ESP32 clássica (WROOM-32 DevKit 30 pin
 - Escrita em planilha só depois da sua confirmação por voz do valor novo.
 
 ### Casa e rede
-- Varredura de aparelhos na rede local e base para SmartThings (exige token pessoal pra comandar aparelhos).
+- Varredura de aparelhos na rede local (achar TV e outros aparelhos pelo IP). SmartThings foi removido.
 - Caixa de som Bluetooth direto na ESP32 (A2DP): procurar, salvar, testar som e reconectar ao ligar. A voz ainda sai do navegador.
 - Portal de Wi-Fi: sem rede conhecida, ela abre o hotspot `Drika-Config` pra você apontar a rede nova. Página acessível por `http://drika.local` ou pelo IP da placa.
 
