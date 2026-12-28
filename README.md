@@ -122,11 +122,17 @@ A ponte escuta na rede local (porta 8765), travada por origem da página da plac
 
 ## Buscador próprio (SearXNG)
 
-A ponte pergunta primeiro para um SearXNG local (buscador que junta dezenas de fontes, sem captcha e sem chave), com Google/Bing/DuckDuckGo de reserva.
+A ponte pergunta primeiro para um SearXNG local (buscador que junta dezenas de fontes, sem captcha e sem chave), e somente ele (Google/Bing/DuckDuckGo/Ecosia foram removidos: so ruido e captcha).
 
 1. Instale o Docker Desktop (no Windows, rode `wsl --install` como administrador e reinicie se pedir).
 2. Na pasta do projeto: `docker compose -f docker-compose-searxng.yml up -d`
 3. Abra `http://127.0.0.1:8888` para conferir. O `searxng/settings.yml` já vem com o formato JSON ligado, que é o que a ponte lê.
+4. Para subir sozinho ao ligar o PC: no Docker Desktop, engrenagem > General > "Start Docker Desktop when you sign in"; e uma vez no terminal: `docker update --restart unless-stopped drika-searxng`.
+
+## Tela OLED e bateria
+- OLED 0,96" I2C: GND->GND, VCC->3V3, SCL->D22, SDA->D21 (placa desligada ao soldar).
+- Bateria no VIN aceita 5-12V; modulo reaproveitado com saida ~4V tambem funciona.
+  Nunca USB e bateria/boost ao mesmo tempo no VIN.
 
 ## Estado em 27/12/2026
 - OLED 0,96" I2C soldado (GND, VCC→3V3, SCL→D22, SDA→D21): rostinho aceso.
