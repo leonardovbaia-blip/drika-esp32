@@ -131,9 +131,28 @@ A ponte pergunta primeiro para um SearXNG local (buscador que junta dezenas de f
 
 ## Tela OLED e bateria
 
-![Diagrama de ligacao](docs/diagrama-ligacao-realista.png)
+![Pinagem ESP32](docs/esp32-pinagem.png)
 
-Pinos do diagrama: OLED SDA=21 SCL=22; INMP441 SD=32 WS=25 SCK=26; MAX98357A BCLK=26 LRC=25 DIN=27.
+| Modulo | Pino do modulo | Vai para a ESP32 |
+|---|---|---|
+| Tela OLED | GND | GND |
+| Tela OLED | VCC | 3V3 |
+| Tela OLED | SCL | D22 |
+| Tela OLED | SDA | D21 |
+| Microfone INMP441 | VDD | 3V3 |
+| Microfone INMP441 | GND | GND |
+| Microfone INMP441 | SD | D32 |
+| Microfone INMP441 | WS | D25 |
+| Microfone INMP441 | SCK | D26 |
+| Amplificador MAX98357A | VIN | VIN (5V) |
+| Amplificador MAX98357A | GND | GND |
+| Amplificador MAX98357A | LRC | D25 |
+| Amplificador MAX98357A | BCLK | D26 |
+| Amplificador MAX98357A | DIN | D27 |
+| Amplificador MAX98357A | SD_MODE / GAIN | sem ligacao |
+| Alto-falante | + / - | OUT+ / OUT- do amplificador |
+| Bateria | + (~4-5V) | VIN |
+| Bateria | - | GND |
 
 - OLED 0,96" I2C: GND->GND, VCC->3V3, SCL->D22, SDA->D21 (placa desligada ao soldar).
 - Bateria no VIN aceita 5-12V; modulo reaproveitado com saida ~4V tambem funciona.
