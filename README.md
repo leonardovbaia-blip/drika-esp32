@@ -130,6 +130,9 @@ A ponte pergunta primeiro para um SearXNG local (buscador que junta dezenas de f
 4. Para subir sozinho ao ligar o PC: no Docker Desktop, engrenagem > General > "Start Docker Desktop when you sign in"; e uma vez no terminal: `docker update --restart unless-stopped drika-searxng`.
 
 ## Tela OLED e bateria
+
+![Diagrama de ligacao](docs/diagrama-ligacao.png)
+
 - OLED 0,96" I2C: GND->GND, VCC->3V3, SCL->D22, SDA->D21 (placa desligada ao soldar).
 - Bateria no VIN aceita 5-12V; modulo reaproveitado com saida ~4V tambem funciona.
   Nunca USB e bateria/boost ao mesmo tempo no VIN.
