@@ -131,7 +131,7 @@ A ponte pergunta primeiro para um SearXNG local (buscador que junta dezenas de f
 
 ## Tela OLED e bateria
 
-![Diagrama de ligacao](docs/diagrama-ligacao-realista.webp)
+![Diagrama de ligacao](docs/diagrama-ligacao-realista.png)
 
 Pinos do diagrama: OLED SDA=21 SCL=22; INMP441 SD=32 WS=25 SCK=26; MAX98357A BCLK=26 LRC=25 DIN=27.
 
